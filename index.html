@@ -253,13 +253,16 @@ main > section{scroll-margin-top:64px}
 }
 
 .quick-sync{
-  display:flex;align-items:center;gap:8px;padding:7px 10px;
+  display:flex;flex-direction:column;gap:6px;padding:8px 10px;
   border-top:1px solid var(--line);background:rgba(245,184,0,.12);
 }
 .quick-sync[hidden]{display:none}
+.quick-sync .qs-top{display:flex;align-items:center;gap:8px;min-width:0}
 .quick-sync .qs-lbl{font-size:11.5px;font-weight:800;color:#8a6400;font-variant-numeric:tabular-nums;flex:0 0 auto}
 .quick-sync .qs-txt{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.quick-sync .btn{flex:0 0 auto;padding:7px 12px}
+.quick-sync .qs-btns{display:flex;gap:6px;align-items:center}
+.quick-sync .qs-btns .btn{padding:7px 11px}
+.quick-sync .qs-btns .btn.primary{flex:1}
 
 /* ---------- 전체화면 ---------- */
 .fs-corner{
@@ -685,9 +688,15 @@ body.sheet-open{overflow:hidden}
     <div class="stage-chips" id="stageChips" hidden aria-label="지금 줄의 단어장 단어"></div>
 
     <div class="quick-sync" id="quickSync" hidden>
-      <span class="qs-lbl" id="qsLbl">⏱️ 0/0</span>
-      <span class="qs-txt" id="qsTxt"></span>
-      <button class="btn primary sm" id="qsTap" type="button">다음 줄 찍기</button>
+      <div class="qs-top">
+        <span class="qs-lbl" id="qsLbl">⏱️ 0/0</span>
+        <span class="qs-txt" id="qsTxt"></span>
+      </div>
+      <div class="qs-btns">
+        <button class="btn ghost sm" id="qsUndo" type="button">되돌리기</button>
+        <button class="btn ghost sm" id="qsDone" type="button">끝내기</button>
+        <button class="btn primary sm" id="qsTap" type="button">다음 줄 찍기</button>
+      </div>
     </div>
 
     <div class="toolbar">
@@ -734,6 +743,7 @@ body.sheet-open{overflow:hidden}
         <button class="tab" id="tabVocab" type="button" role="tab" aria-selected="false">단어장 (<span class="n" id="vocabCount">0</span>)</button>
       </div>
       <span class="clock2" id="clock"></span>
+      <button class="btn ghost xs" id="reSyncBtn" type="button" title="싱크 다시 찍기">⏱️ 싱크</button>
       <button class="btn ghost xs" id="exportBtn" type="button">.srt 저장</button>
       <span class="meta" id="listMeta">자막 없음</span>
     </div>
@@ -2167,7 +2177,7 @@ body.sheet-open{overflow:hidden}
 
   function parseLyrics(raw) {
     var text = String(raw).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-      .replace(/([•◦▪🎵✨🏃🏆📌📥])/g, '\n$1')
+      .replace(/([•◦▪🎵✨🏃🏆📌📥])/gu, '\n$1')
       .replace(/(Here's what I found|Key themes I noticed|The full research)/gi, '\n$1');
     var lines = text.split('\n');
     var out = [], words = [], cur = null;
@@ -2252,7 +2262,14 @@ body.sheet-open{overflow:hidden}
   }
 
   var quickSync = $('#quickSync'), qsLbl = $('#qsLbl'), qsTxt = $('#qsTxt'), qsTap = $('#qsTap');
+  var qsUndo = $('#qsUndo'), qsDone = $('#qsDone'), reSyncBtn = $('#reSyncBtn');
   if (qsTap) qsTap.addEventListener('click', syncTap);
+  if (qsUndo) qsUndo.addEventListener('click', undoSync);
+  if (qsDone) qsDone.addEventListener('click', finishSync);
+  if (reSyncBtn) reSyncBtn.addEventListener('click', function () {
+    if (!state.cues.length) { toast('먼저 자막이나 가사를 넣어 주세요'); openSetup(true); return; }
+    startSync(state.active >= 0 ? state.active : 0);
+  });
   function renderSyncBar() {
     if (quickSync) {
       var qShow = state.syncing || state.unsynced;
