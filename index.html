@@ -2108,6 +2108,7 @@ body.sheet-open{overflow:hidden}
     if (/^[-=_*~]{3,}$/.test(t)) return true;
     if (/^(key\s*themes?|themes?|keywords?)\b/i.test(t)) return true;
     if (/^\[.*\]$/.test(t)) return true;
+    if (/^(단어\s*노트?|단어|병음|해석|번역|가사|lyrics?)\s*[:：]?$/i.test(t)) return true;
     if (/^(도입부|도입|후렴|refrain|chorus|verse|bridge|outro|intro)\s*[:：]?$/i.test(t)) return true;
     return false;
   }
@@ -2164,6 +2165,7 @@ body.sheet-open{overflow:hidden}
       if (looksWord) {
         var w = parseWordNote(body);
         if (w && w.w) { words.push(w); continue; }
+        if (/[▪■□]/.test(bullet)) continue;   // 단어 목록의 머리줄 같은 줄은 건너뛴다
       }
       // 한 줄에 중국어 + 한국어
       if (CJK.test(body) && HANGUL.test(body)) {
