@@ -113,6 +113,7 @@ video.layer{object-fit:contain;background:#000}
   position:absolute; right:10px; top:7px; font-size:10.5px; color:#5f6878;
   font-variant-numeric:tabular-nums;
 }
+main > section{scroll-margin-top:64px}
 .stage-empty{color:#4b5464;font-size:12.5px;line-height:1.5}
 .stage-empty b{display:block;font-size:13px;color:#68717f;margin-bottom:2px;font-weight:600}
 
@@ -145,6 +146,7 @@ video.layer{object-fit:contain;background:#000}
 .list-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
 .list-head .title{font-size:13px;font-weight:700;color:#dfe6f3}
 .list-head .meta{font-size:11px;color:var(--tx3);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-head .clock2{font-size:11px;color:#7d8698;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px}
 .list{position:relative;max-height:min(46vh,430px);overflow:auto;overscroll-behavior:contain;padding:2px 6px 8px}
 .list-empty{padding:22px 16px 26px;text-align:center;color:var(--tx3);font-size:12.5px;line-height:1.6}
 .row{
@@ -255,7 +257,6 @@ video.layer{object-fit:contain;background:#000}
         <div class="zh" id="stageZh"></div>
         <div class="ko" id="stageKo"></div>
       </div>
-      <div class="clock" id="clock"></div>
     </div>
 
     <div class="toolbar">
@@ -280,6 +281,7 @@ video.layer{object-fit:contain;background:#000}
   <section class="card">
     <div class="list-head">
       <span class="title">대사 목록</span>
+      <span class="clock2" id="clock"></span>
       <span class="meta" id="listMeta">자막 없음</span>
       <button class="btn ghost xs" id="exportBtn" type="button">.srt 저장</button>
     </div>
@@ -492,8 +494,23 @@ video.layer{object-fit:contain;background:#000}
 
   function finalizeCues(list) {
     list.sort(function (a, b) { return a.start - b.start; });
-    for (var i = 0; i < list.length; i++) {
-      var c = list[i], n = list[i + 1];
+
+    // 같은 시각에 따로 들어온 조각(중국어 한 줄 + 한국어 한 줄)은 한 대사로 합친다
+    for (var i = 0; i < list.length - 1; i++) {
+      var a = list[i], b = list[i + 1];
+      if (b.start - a.start > 0.25) continue;
+      var conflict = (a.zh && b.zh && a.zh !== b.zh) || (a.ko && b.ko && a.ko !== b.ko);
+      if (conflict) continue;
+      a.zh = a.zh || b.zh;
+      a.ko = a.ko || b.ko;
+      a.py = a.py || b.py;
+      if (b.end && (!a.end || b.end > a.end)) a.end = b.end;
+      list.splice(i + 1, 1);
+      i--;
+    }
+
+    for (var k = 0; k < list.length; k++) {
+      var c = list[k], n = list[k + 1];
       if (!c.endGiven || c.end == null || c.end <= c.start + 0.05) c.end = null;
       if (n) {
         if (c.end == null) c.end = Math.min(n.start, c.start + 4);
@@ -886,7 +903,10 @@ video.layer{object-fit:contain;background:#000}
 
   demoPlayBtn.onclick = function () {
     if (demo.playing) stopDemo();
-    else { demo.playing = true; demo.last = performance.now(); demoPlayBtn.textContent = '❚❚ 일시정지'; }
+    else {
+      if (demo.t >= demoDur() - 0.1) demo.t = 0;
+      demo.playing = true; demo.last = performance.now(); demoPlayBtn.textContent = '❚❚ 일시정지';
+    }
   };
 
   function getTime() {
@@ -1010,7 +1030,7 @@ video.layer{object-fit:contain;background:#000}
       return false;
     }
     setCues(finalizeCues(cues));
-    toast(cues.length + '개 대사로 자막을 만들었어요');
+    toast(state.cues.length + '개 대사로 자막을 만들었어요');
     return true;
   }
 
@@ -1023,7 +1043,7 @@ video.layer{object-fit:contain;background:#000}
     files.forEach(function (f, i) {
       var r = new FileReader();
       r.onload = function () {
-        texts[i] = String(r.result || '');
+        texts[i] = decodeText(r.result);
         remain--;
         if (remain === 0) {
           var cues = buildFromFiles(files.map(function (ff, k) { return { name: ff.name, text: texts[k] || '' }; }));
@@ -1033,9 +1053,21 @@ video.layer{object-fit:contain;background:#000}
         }
       };
       r.onerror = function () { remain--; if (remain === 0) toast('파일을 읽지 못했어요.'); };
-      r.readAsText(f, 'utf-8');
+      r.readAsArrayBuffer(f);
     });
 
+  }
+
+  // UTF-8이 기본, 예전 한국어·중국어 자막은 euc-kr·gbk로도 읽어 본다
+  function decodeText(buf) {
+    if (typeof buf === 'string') return buf;
+    var encs = ['utf-8', 'euc-kr', 'gbk'];
+    for (var i = 0; i < encs.length; i++) {
+      try {
+        return new TextDecoder(encs[i], { fatal: true }).decode(buf);
+      } catch (e) { /* 다음 인코딩으로 */ }
+    }
+    try { return new TextDecoder('utf-8').decode(buf); } catch (e2) { return ''; }
   }
 
   /* ============================== 저장 ============================== */
@@ -1181,7 +1213,7 @@ video.layer{object-fit:contain;background:#000}
   // 설정 패널
   var setupBody = $('#setupBody'), setupToggle = $('#setupToggle');
   function openSetup(force) {
-    var open = force != null ? force : setupBody.hidden;
+    var open = force != null ? force : !setupBody.hidden;
     setupBody.hidden = !open;
     setupToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) setTimeout(function () { $('#setupCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
@@ -1299,8 +1331,12 @@ video.layer{object-fit:contain;background:#000}
     }));
   }
 
+  function isSampleLoaded() {
+    var c = state.cues;
+    return c.length === SAMPLE_CUES.length && c[0] && c[0].zh === SAMPLE_CUES[0].zh;
+  }
   function loadSample(silent) {
-    if (!silent && state.cues.length && !confirm('지금 넣어 둔 자막을 샘플로 바꿀까요?')) return;
+    if (!silent && state.cues.length && !isSampleLoaded() && !confirm('지금 넣어 둔 자막을 샘플로 바꿀까요?')) return;
     state.src = 'none';
     if (yt.player && yt.ready) { try { yt.player.pauseVideo(); } catch (e) {} }
     setCues(sampleCues());
