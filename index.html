@@ -198,8 +198,8 @@ main > section{scroll-margin-top:64px}
 .player-card.local-src .sub-overlay{pointer-events:auto;touch-action:pan-y}
 .player-card.local-src video.layer{touch-action:pan-y}
 .ov-box{
-  max-width:100%; padding:6px 12px; border-radius:10px;
-  background:rgba(15,18,24,.72);
+  max-width:100%; padding:6px 12px; border-radius:5px;
+  background:rgba(8,10,14,.84);
   -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
   text-align:center;
 }
@@ -215,6 +215,7 @@ main > section{scroll-margin-top:64px}
   text-shadow:0 2px 6px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.9);
 }
 @media (orientation: landscape){
+  .player-card.is-fs .sub-overlay{bottom:calc(10px + var(--safe-b))}
   .player-card.is-fs .ov-zh{font-size:clamp(15px,2.4cqw,20px)}
   .player-card.is-fs .ov-ko{font-size:clamp(12.5px,1.9cqw,16px)}
 }
@@ -268,7 +269,7 @@ main > section{scroll-margin-top:64px}
   transition:opacity .25s;
 }
 .fs-bar::-webkit-scrollbar{display:none}
-.fs-bar.idle{opacity:.35}
+.fs-bar.idle{opacity:0;pointer-events:none}
 .fs-bar button{
   border:0; background:transparent; color:#dbe3ef; border-radius:999px;
   padding:6px 9px; font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer;
@@ -295,8 +296,9 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   color:rgba(255,255,255,.85); font-size:11px; font-weight:700; white-space:nowrap;
   touch-action:pan-y; user-select:none; -webkit-user-select:none;
   -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
-  opacity:.6;
+  opacity:.85; transition:opacity .25s;
 }
+.fs-swipe.idle{opacity:0;pointer-events:none}
 .fs-swipe .ar{opacity:.75}
 .fs-swipe.dragging{opacity:1;background:rgba(232,76,136,.6);border-color:rgba(255,255,255,.4);color:#fff}
 
@@ -2171,8 +2173,14 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
   function armFsIdle() {
     fsBar.classList.remove('idle');
+    fsSwipe.classList.remove('idle');
     clearTimeout(fsIdleTimer);
-    fsIdleTimer = setTimeout(function () { if (isFs()) fsBar.classList.add('idle'); }, 3400);
+    fsIdleTimer = setTimeout(function () {
+      if (isFs()) {
+        fsBar.classList.add('idle');
+        fsSwipe.classList.add('idle');
+      }
+    }, 2800);
   }
 
   function paintFs() {
@@ -2183,7 +2191,11 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     fsBar.hidden = !on;
     fsSwipe.hidden = !on;
     if (on) armFsIdle();
-    else { clearTimeout(fsIdleTimer); fsBar.classList.remove('idle'); }
+    else {
+      clearTimeout(fsIdleTimer);
+      fsBar.classList.remove('idle');
+      fsSwipe.classList.remove('idle');
+    }
     var btns = fsBar.querySelectorAll('[data-fsmode]');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].dataset.fsmode === state.mode);
     paintPlay();
@@ -2272,6 +2284,11 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     if (b.dataset.fsmode) { state.mode = b.dataset.fsmode; paintMode(); paintFs(); return; }
   });
   playerWrap.addEventListener('pointerdown', function () { if (isFs()) armFsIdle(); }, true);
+  window.addEventListener('blur', function () {
+    if (!isFs()) return;
+    armFsIdle();
+    setTimeout(function () { try { window.focus(); } catch (e) {} }, 120);
+  });
 
   /* ============================== 샘플 데이터 ============================== */
   var SAMPLE_CUES = [
