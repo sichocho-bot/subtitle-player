@@ -335,10 +335,14 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       <div class="layer intro" id="introLayer">
         <h2>유튜브 링크 하나면 자막이 붙어요</h2>
         <p>중국어 원문 + 한국어 번역, 성조 병음까지<br>폰에서도 PC에서도 같은 화면</p>
+        <div style="display:flex;gap:6px;width:100%;max-width:360px;margin-top:4px">
+          <input id="introUrlInput" type="url" inputmode="url" placeholder="유튜브 링크 붙여넣기" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#12151e;color:var(--tx);font-size:13px">
+          <button class="btn primary sm" id="introUrlGo" type="button">열기</button>
+        </div>
         <div class="picks">
-          <button class="btn" id="introUrl" type="button">유튜브 링크</button>
-          <button class="btn" id="introFile" type="button">영상 파일</button>
-          <button class="btn" id="introSub" type="button">자막 넣기</button>
+          <button class="btn" id="introUrl" type="button" hidden>유튜브 링크</button>
+          <button class="btn" id="introFile" type="button">내 영상 파일</button>
+          <button class="btn" id="introSub" type="button">자막 파일 넣기</button>
         </div>
       </div>
 
@@ -1007,7 +1011,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
         height: '100%',
         videoId: id,
         playerVars: {
-          playsinline: 1, rel: 0, modestbranding: 1, controls: 1, fs: 1,
+          playsinline: 1, rel: 0, modestbranding: 1, controls: 1, fs: 0,
           origin: location.origin && location.protocol === 'https:' ? location.origin : undefined
         },
         events: {
@@ -1507,15 +1511,19 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     e.target.value = '';
   });
 
-  function loadFromInput() {
-    var v = $('#urlInput').value;
+  function loadFromUrlStr(v) {
     var id = parseYouTubeId(v);
     if (!id) { toast('유튜브 주소를 확인해 주세요. 예) https://youtu.be/XXXXXXXXXXX'); return; }
+    $('#urlInput').value = v;
     openYouTube(id, { autoplay: true });
     persist();
+    openSetup(false);
     toast('유튜브 영상을 열었어요');
     $('#playerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  function loadFromInput() { loadFromUrlStr($('#urlInput').value); }
+  $('#introUrlGo').addEventListener('click', function () { loadFromUrlStr($('#introUrlInput').value); });
+  $('#introUrlInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadFromUrlStr($('#introUrlInput').value); } });
   $('#loadUrlBtn').addEventListener('click', loadFromInput);
   $('#urlInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadFromInput(); } });
 
