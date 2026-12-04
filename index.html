@@ -380,6 +380,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 }
 .field input[type=url]{flex:1;min-width:0}
 .field textarea{resize:vertical;line-height:1.55;font-size:16px}
+.field input::placeholder,.field textarea::placeholder{color:var(--tx3);opacity:1}
 .field input:focus,.field textarea:focus{outline:none;border-color:rgba(232,76,136,.55);box-shadow:0 0 0 3px rgba(232,76,136,.1)}
 .hint{font-size:11px;color:var(--tx3);line-height:1.5;margin:6px 0 0}
 .fname{font-size:11.5px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
@@ -618,7 +619,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
       <div class="field">
         <label for="pasteInput">시간 적힌 자막 붙여넣기</label>
-        <textarea id="pasteInput" rows="5" spellcheck="false" placeholder="00:12 大家好，欢迎来到直播间 | dàjiā hǎo | 여러분 안녕하세요&#10;00:18 今天我们来聊聊近况 | jīntiān wǒmen lái liáoliao jìnkuàng | 오늘은 근황을 얘기해 봐요&#10;00:25 --> 00:31 这样慢慢来就好&#10;이렇게 천천히 하면 돼요"></textarea>
+        <textarea id="pasteInput" rows="5" spellcheck="false" placeholder="여기에 자막 텍스트를 붙여넣으세요 (예: 00:12 중국어 | 한국어)"></textarea>
         <div class="frow mt">
           <button class="btn" id="applyPasteBtn" type="button">자막 적용</button>
           <button class="btn ghost" id="pasteExampleBtn" type="button">예시 채우기</button>
