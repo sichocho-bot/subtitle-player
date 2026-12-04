@@ -141,6 +141,93 @@ main > section{scroll-margin-top:64px}
 .sync button{border:0;background:transparent;color:var(--tx2);padding:7px 8px;font-size:12px;font-weight:700;cursor:pointer}
 .sync .mid{color:var(--tx);font-variant-numeric:tabular-nums;min-width:44px;text-align:center;font-weight:700}
 .sync .mid.zero{color:var(--tx3);font-weight:600}
+.chip.has-ico{display:inline-flex;align-items:center;gap:4px}
+.chip .ico{width:12px;height:12px;flex:0 0 auto}
+
+/* ---------- 자막 오버레이 (영상 위) ---------- */
+.player-wrap{container-type:inline-size}
+.sub-overlay{
+  position:absolute; left:0; right:0; bottom:10%;
+  display:flex; justify-content:center;
+  padding:0 5%; pointer-events:none; z-index:15;
+}
+.ov-box{
+  max-width:100%; padding:6px 14px; border-radius:12px;
+  background:rgba(0,0,0,.62);
+  -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+  text-align:center;
+}
+.ov-box.empty{background:transparent;padding:0}
+.ov-zh{
+  font-size:clamp(15px,4.6vw,28px); font-size:clamp(15px,5cqw,38px);
+  line-height:1.7; font-weight:650; color:#fff; letter-spacing:.2px; word-break:normal;
+  text-shadow:0 2px 6px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.9);
+}
+.ov-ko{
+  font-size:clamp(11.5px,3.1vw,18px); font-size:clamp(11.5px,3.3cqw,24px);
+  line-height:1.45; color:#eef3fb; margin-top:2px; font-weight:500;
+  text-shadow:0 2px 6px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.9);
+}
+.sub-overlay rt{font-size:.5em;color:#9fd8ff;font-weight:600;line-height:1}
+.player-card.overlay-on .stage{display:none}
+.player-card:not(.overlay-on) .sub-overlay{display:none}
+
+/* ---------- 전체화면 ---------- */
+.fs-corner{
+  position:absolute; top:8px; right:8px; z-index:22;
+  width:34px; height:34px; border-radius:10px; padding:0;
+  border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.45);
+  color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  -webkit-tap-highlight-color:transparent; opacity:.8;
+}
+.fs-corner svg{width:15px;height:15px}
+.fs-corner:active{transform:scale(.94)}
+.player-card.is-fs .fs-corner{display:none}
+.fs-bar{
+  position:absolute; top:calc(8px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
+  z-index:26; display:flex; align-items:center; gap:4px;
+  max-width:min(96%,660px); padding:4px 5px; border-radius:999px;
+  background:rgba(8,10,14,.72); border:1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  overflow-x:auto; scrollbar-width:none;
+  transition:opacity .25s;
+}
+.fs-bar::-webkit-scrollbar{display:none}
+.fs-bar.idle{opacity:.35}
+.fs-bar button{
+  border:0; background:transparent; color:#dbe3ef; border-radius:999px;
+  padding:6px 9px; font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.fs-bar button.on{background:rgba(255,122,168,.24); color:#ffd9e6; box-shadow:inset 0 0 0 1px rgba(255,122,168,.5)}
+.fs-bar .fs-exit{background:rgba(255,255,255,.14); color:#fff}
+.player-wrap.fs-pseudo{
+  position:fixed; inset:0; width:100vw; height:100vh; height:100dvh;
+  aspect-ratio:auto; border-radius:0; z-index:9999; background:#000;
+}
+#playerWrap:fullscreen, #playerWrap:-webkit-full-screen{
+  width:100%; height:100%; aspect-ratio:auto; border-radius:0; background:#000;
+}
+body.fs-lock{overflow:hidden; overscroll-behavior:none}
+
+/* ---------- 자막 파일 슬롯 ---------- */
+.subpicks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.subpicks .btn{width:100%;padding:11px 8px;font-size:13px;text-align:center}
+.subpicks .btn b{font-weight:800}
+.substat{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.substat .line{
+  display:flex;align-items:center;gap:7px;min-height:34px;
+  font-size:11.5px;color:var(--tx3);background:#0e1118;
+  border:1px solid var(--line);border-radius:10px;padding:7px 10px;
+}
+.substat .line.filled{color:#bff0d8;border-color:rgba(94,224,160,.32);background:rgba(94,224,160,.07)}
+.substat .tag{font-weight:700;color:var(--tx2);flex:0 0 auto}
+.substat .line.filled .tag{color:#8ff0c0}
+.substat .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aeb8c8}
+.substat .line.filled .name{color:#d9f5e7}
+.substat .cnt{flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700}
+.substat .rm{border:0;background:transparent;color:#7d8698;padding:2px;font-size:12px;line-height:1;cursor:pointer}
 
 /* ---------- transcript ---------- */
 .list-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
@@ -254,6 +341,26 @@ main > section{scroll-margin-top:64px}
         <p id="playerMsgText"></p>
         <button class="btn ghost" id="playerMsgClose" type="button">닫기</button>
       </div>
+
+      <div class="sub-overlay" id="subOverlay">
+        <div class="ov-box empty" id="ovBox">
+          <div class="ov-zh" id="ovZh"></div>
+          <div class="ov-ko" id="ovKo"></div>
+        </div>
+      </div>
+
+      <button class="fs-corner" id="fsCorner" type="button" aria-label="전체화면으로 보기" title="전체화면">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="fs-bar" id="fsBar" hidden>
+        <button type="button" data-fsmode="both">한+중</button>
+        <button type="button" data-fsmode="ko">한글</button>
+        <button type="button" data-fsmode="zh">중국어</button>
+        <button type="button" data-fsmode="off">끔</button>
+        <button type="button" id="fsPinyin">병음</button>
+        <button type="button" class="fs-exit" id="fsExit">✕ 나가기</button>
+      </div>
     </div>
 
     <div class="stage">
@@ -275,6 +382,10 @@ main > section{scroll-margin-top:64px}
         <button type="button" data-mode="off">끔</button>
       </div>
       <button class="chip" id="pinyinBtn" type="button" aria-pressed="false">병음</button>
+      <button class="chip has-ico" id="fsBtn" type="button" title="영상과 자막을 함께 전체화면">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>전체화면
+      </button>
+      <button class="chip on" id="overlayBtn" type="button" aria-pressed="true" title="자막을 영상 위에 겹쳐 보기">오버레이</button>
       <div class="sync" aria-label="자막 싱크 조절">
         <button type="button" id="syncMinus" title="자막을 0.5초 앞으로">−0.5</button>
         <button type="button" class="mid zero" id="syncReset" title="싱크 초기화">0.0s</button>
@@ -324,13 +435,33 @@ main > section{scroll-margin-top:64px}
       </div>
 
       <div class="field">
-        <label>자막 파일 (.srt · 1~2개)</label>
-        <div class="frow">
-          <button class="btn ghost" id="pickSubBtn" type="button">.srt 선택</button>
-          <span class="fname" id="subName">선택 안 됨</span>
+        <label>자막 파일 (.srt)</label>
+        <div class="subpicks">
+          <button class="btn ghost" id="pickZhBtn" type="button"><b>중국어</b> .srt</button>
+          <button class="btn ghost" id="pickKoBtn" type="button"><b>한국어</b> .srt</button>
         </div>
+        <div class="substat" id="subStat">
+          <div class="line" id="statZh">
+            <span class="tag">중국어</span>
+            <span class="name" id="statZhName">아직 없음</span>
+            <span class="cnt" id="statZhCnt"></span>
+            <button class="rm" id="rmZh" type="button" aria-label="중국어 자막 빼기" hidden>✕</button>
+          </div>
+          <div class="line" id="statKo">
+            <span class="tag">한국어</span>
+            <span class="name" id="statKoName">아직 없음</span>
+            <span class="cnt" id="statKoCnt"></span>
+            <button class="rm" id="rmKo" type="button" aria-label="한국어 자막 빼기" hidden>✕</button>
+          </div>
+        </div>
+        <div class="frow mt">
+          <button class="btn ghost sm" id="pickSubBtn" type="button">두 개 한 번에 고르기</button>
+          <span class="fname" id="subName">1~2개 선택 가능</span>
+        </div>
+        <input type="file" id="subFileZh" accept=".srt,.txt,text/plain,application/x-subrip" hidden>
+        <input type="file" id="subFileKo" accept=".srt,.txt,text/plain,application/x-subrip" hidden>
         <input type="file" id="subFile" accept=".srt,.txt,text/plain,application/x-subrip" multiple hidden>
-        <p class="hint">두 개를 고르면 중국어/한국어를 알아서 구분해 시간끼리 맞춰 붙여요</p>
+        <p class="hint">하나만 먼저 올리고 나중에 다른 언어를 올려도 시간에 맞춰 합쳐져요. 파일은 기기 밖으로 나가지 않아요.</p>
       </div>
 
       <div class="field">
@@ -427,6 +558,7 @@ main > section{scroll-margin-top:64px}
     rate: 1,
     loop: false,
     autoscroll: true,
+    overlay: true,
     active: -1,
     src: 'none'          // none | yt | local | demo
   };
@@ -662,6 +794,7 @@ main > section{scroll-margin-top:64px}
 
   /* ============================== 화면: 자막 스테이지 ============================== */
   var stageZh = $('#stageZh'), stageKo = $('#stageKo'), stageEmpty = $('#stageEmpty');
+  var ovBox = $('#ovBox'), ovZh = $('#ovZh'), ovKo = $('#ovKo');
   var clockEl = $('#clock'), listEl = $('#list'), listEmpty = $('#listEmpty'), listMeta = $('#listMeta');
 
   var EMPTY_HTML = '<b>자막이 여기에 떠요</b>위에서 유튜브를 열거나 자막을 넣어 보세요';
@@ -675,6 +808,7 @@ main > section{scroll-margin-top:64px}
       stageKo.textContent = ''; stageKo.style.display = 'none';
       stageEmpty.hidden = false;
       stageEmpty.innerHTML = '<b>자막을 껐어요</b>위 버튼에서 다시 켤 수 있어요';
+      paintOverlay('', '');
       return;
     }
     if (!cue) {
@@ -682,13 +816,26 @@ main > section{scroll-margin-top:64px}
       stageKo.textContent = ''; stageKo.style.display = 'none';
       stageEmpty.hidden = false;
       stageEmpty.innerHTML = state.cues.length ? '<span style="opacity:.55">· · ·</span>' : EMPTY_HTML;
+      paintOverlay('', '');
       return;
     }
     stageEmpty.hidden = true;
-    stageZh.innerHTML = showZh ? rubyHtml(cue.zh, cue.py) : '';
-    stageZh.style.display = showZh && cue.zh ? '' : 'none';
-    stageKo.textContent = showKo ? (cue.ko || '') : '';
-    stageKo.style.display = showKo && cue.ko ? '' : 'none';
+    var zhHtml = showZh && cue.zh ? rubyHtml(cue.zh, cue.py) : '';
+    var koText = showKo ? (cue.ko || '') : '';
+    stageZh.innerHTML = zhHtml;
+    stageZh.style.display = zhHtml ? '' : 'none';
+    stageKo.textContent = koText;
+    stageKo.style.display = koText ? '' : 'none';
+    paintOverlay(zhHtml, koText);
+  }
+
+  // 영상 위 오버레이에도 아래 자막 박스와 똑같은 내용을 그린다
+  function paintOverlay(zhHtml, koText) {
+    ovZh.innerHTML = zhHtml || '';
+    ovZh.style.display = zhHtml ? '' : 'none';
+    ovKo.textContent = koText || '';
+    ovKo.style.display = koText ? '' : 'none';
+    ovBox.classList.toggle('empty', !zhHtml && !koText);
   }
 
   /* ============================== 화면: 대사 목록 ============================== */
@@ -1038,32 +1185,118 @@ main > section{scroll-margin-top:64px}
       return false;
     }
     setCues(finalizeCues(cues));
+    resetSubBank();
     toast(state.cues.length + '개 대사로 자막을 만들었어요');
     return true;
   }
 
-  function handleSubFiles(fileList) {
+  /* ---- 자막 파일 슬롯: 중국어 / 한국어 따로 올리고 시간 기준으로 합친다 ---- */
+  var subBank = {
+    zh: null,   // { name, cues }
+    ko: null
+  };
+  var BANK_UI = {
+    zh: { line: '#statZh', name: '#statZhName', cnt: '#statZhCnt', rm: '#rmZh' },
+    ko: { line: '#statKo', name: '#statKoName', cnt: '#statKoCnt', rm: '#rmKo' }
+  };
+
+  function readSubFile(file) {
+    return new Promise(function (resolve) {
+      var r = new FileReader();
+      r.onload = function () { resolve(decodeText(r.result)); };
+      r.onerror = function () { resolve(''); };
+      r.readAsArrayBuffer(file);
+    });
+  }
+
+  // 서로 다른 언어 자막을 시간 기준으로 한 줄씩 합칩니다.
+  // 같은 시각의 줄은 덮어쓰지 않고 비어 있는 쪽(중국어/한국어)만 채웁니다.
+  function mergeCueLists(lists) {
+    var all = [];
+    for (var l = 0; l < lists.length; l++) {
+      var list = lists[l] || [];
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        all.push({ start: c.start, end: c.end, zh: c.zh || '', ko: c.ko || '', py: c.py || null, endGiven: true });
+      }
+    }
+    all.sort(function (a, b) { return a.start - b.start; });
+    var out = [];
+    for (var k = 0; k < all.length; k++) {
+      var cue = all[k];
+      var last = out[out.length - 1];
+      var near = !!last && Math.abs(cue.start - last.start) <= 0.45;
+      var clash = near && ((last.zh && cue.zh && last.zh !== cue.zh) || (last.ko && cue.ko && last.ko !== cue.ko));
+      if (near && !clash) {
+        last.zh = last.zh || cue.zh;
+        last.ko = last.ko || cue.ko;
+        last.py = last.py || cue.py;
+        if (cue.end && (!last.end || cue.end > last.end)) last.end = cue.end;
+      } else {
+        out.push(cue);
+      }
+    }
+    return out;
+  }
+
+  function paintBank() {
+    ['zh', 'ko'].forEach(function (k) {
+      var ui = BANK_UI[k], b = subBank[k];
+      var filled = !!(b && b.cues && b.cues.length);
+      var line = $(ui.line), name = $(ui.name), cnt = $(ui.cnt), rm = $(ui.rm);
+      if (!line || !name) return;
+      line.classList.toggle('filled', filled);
+      name.textContent = filled ? b.name : '아직 없음';
+      name.title = filled ? b.name : '';
+      cnt.textContent = filled ? (b.cues.length + '줄 ✓') : '';
+      rm.hidden = !filled;
+    });
+    var n = (subBank.zh ? 1 : 0) + (subBank.ko ? 1 : 0);
+    var sum = $('#subName');
+    if (sum) sum.textContent = n === 0 ? '1~2개 선택 가능' : (n === 2 ? '두 개를 시간에 맞춰 합쳤어요' : '한 개 더 추가할 수 있어요');
+  }
+
+  function resetSubBank() {
+    subBank.zh = null;
+    subBank.ko = null;
+    paintBank();
+  }
+
+  function rebuildFromBank() {
+    var lists = [];
+    if (subBank.zh) lists.push(subBank.zh.cues);
+    if (subBank.ko) lists.push(subBank.ko.cues);
+    if (!lists.length) return;
+    setCues(finalizeCues(mergeCueLists(lists)));
+  }
+
+  function handleSubFiles(fileList, slot) {
     var files = Array.prototype.slice.call(fileList || []).slice(0, 2);
     if (!files.length) return;
-    $('#subName').textContent = files.map(function (f) { return f.name; }).join(' + ');
-    var texts = [];
-    var remain = files.length;
-    files.forEach(function (f, i) {
-      var r = new FileReader();
-      r.onload = function () {
-        texts[i] = decodeText(r.result);
-        remain--;
-        if (remain === 0) {
-          var cues = buildFromFiles(files.map(function (ff, k) { return { name: ff.name, text: texts[k] || '' }; }));
-          if (!cues.length) { toast('자막 파일에서 시간 정보를 찾지 못했어요.'); return; }
-          setCues(cues);
-          toast(cues.length + '개 대사 · 자막을 붙였어요');
+    Promise.all(files.map(readSubFile)).then(function (texts) {
+      var added = 0;
+      for (var i = 0; i < files.length; i++) {
+        var cues = finalizeCues(parseLoose(texts[i] || ''));
+        if (!cues.length) {
+          toast('"' + files[i].name + '" 에서 시간 정보를 찾지 못했어요.');
+          continue;
         }
-      };
-      r.onerror = function () { remain--; if (remain === 0) toast('파일을 읽지 못했어요.'); };
-      r.readAsArrayBuffer(f);
+        var lang = detectLang(cues);
+        var target = slot;
+        if (!target) {
+          if (!subBank[lang]) target = lang;
+          else if (!subBank[lang === 'zh' ? 'ko' : 'zh']) target = lang === 'zh' ? 'ko' : 'zh';
+          else target = lang;
+        }
+        subBank[target] = { name: files[i].name, cues: cues, lang: lang };
+        added++;
+      }
+      if (!added) { paintBank(); return; }
+      paintBank();
+      rebuildFromBank();
+      var both = !!(subBank.zh && subBank.ko);
+      toast((both ? '중국어·한국어 자막을 시간에 맞춰 합쳤어요 · ' : '자막을 붙였어요 · ') + state.cues.length + '개 대사');
     });
-
   }
 
   // UTF-8이 기본, 예전 한국어·중국어 자막은 euc-kr·gbk로도 읽어 본다
@@ -1092,6 +1325,7 @@ main > section{scroll-margin-top:64px}
           rate: state.rate,
           loop: state.loop,
           autoscroll: state.autoscroll,
+          overlay: state.overlay,
           url: $('#urlInput').value || '',
           savedAt: Date.now()
         };
@@ -1112,6 +1346,7 @@ main > section{scroll-margin-top:64px}
     if (typeof d.rate === 'number') state.rate = d.rate;
     if (typeof d.loop === 'boolean') state.loop = d.loop;
     if (typeof d.autoscroll === 'boolean') state.autoscroll = d.autoscroll;
+    if (typeof d.overlay === 'boolean') state.overlay = d.overlay;
     if (d.url) $('#urlInput').value = d.url;
     if (Array.isArray(d.cues) && d.cues.length) {
       state.cues = finalizeCues(d.cues.map(function (c) {
@@ -1234,13 +1469,37 @@ main > section{scroll-margin-top:64px}
 
   $('#pickVideoBtn').addEventListener('click', function () { $('#videoFile').click(); });
   $('#pickSubBtn').addEventListener('click', function () { $('#subFile').click(); });
+  $('#pickZhBtn').addEventListener('click', function () { $('#subFileZh').click(); });
+  $('#pickKoBtn').addEventListener('click', function () { $('#subFileKo').click(); });
+  $('#rmZh').addEventListener('click', function () {
+    subBank.zh = null; paintBank();
+    if (subBank.ko) { rebuildFromBank(); toast('중국어 자막을 뺐어요'); }
+    else toast('올린 중국어 자막을 뺐어요');
+  });
+  $('#rmKo').addEventListener('click', function () {
+    subBank.ko = null; paintBank();
+    if (subBank.zh) { rebuildFromBank(); toast('한국어 자막을 뺐어요'); }
+    else toast('올린 한국어 자막을 뺐어요');
+  });
 
   $('#videoFile').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0];
     if (f) openLocal(f);
   });
   $('#subFile').addEventListener('change', function (e) {
-    handleSubFiles(e.target.files);
+    var fl = e.target.files;
+    handleSubFiles(fl, null);
+    e.target.value = '';
+  });
+  $('#subFileZh').addEventListener('change', function (e) {
+    var fl = e.target.files;
+    handleSubFiles(fl, 'zh');
+    e.target.value = '';
+  });
+  $('#subFileKo').addEventListener('change', function (e) {
+    var fl = e.target.files;
+    handleSubFiles(fl, 'ko');
+    e.target.value = '';
   });
 
   function loadFromInput() {
@@ -1268,6 +1527,7 @@ main > section{scroll-margin-top:64px}
     if (!confirm('붙여넣기 칸과 저장된 자막을 지울까요?')) return;
     $('#pasteInput').value = '';
     setCues([]);
+    resetSubBank();
     stageEmpty.hidden = false;
     stageEmpty.innerHTML = '<b>자막이 여기에 떠요</b>위에서 유튜브를 열거나 자막을 넣어 보세요';
     toast('지웠어요');
@@ -1307,7 +1567,145 @@ main > section{scroll-margin-top:64px}
     else if (e.key === ' ' && state.src === 'local') { e.preventDefault(); togglePlay(); }
     else if (e.key === 'l' || e.key === 'L') { loopBtn.click(); }
     else if (e.key === 'p' || e.key === 'P') { pinyinBtn.click(); }
+    else if (e.key === 'f' || e.key === 'F') { if (isFs()) exitFs(); else enterFs(); }
+    else if (e.key === 'Escape' && fs.pseudo) { exitFs(); }
   });
+
+  /* ============================== 오버레이 · 전체화면 ============================== */
+  var playerCard = $('.player-card');
+  var playerWrap = $('#playerWrap');
+  var overlayBtn = $('#overlayBtn');
+  var fsBtn = $('#fsBtn'), fsCorner = $('#fsCorner'), fsBar = $('#fsBar');
+  var fsExit = $('#fsExit'), fsPinyin = $('#fsPinyin');
+  var fs = { native: false, pseudo: false, pending: false, prevOverlay: true, hist: false };
+  var fsIdleTimer = null;
+
+  function applyOverlay() {
+    playerCard.classList.toggle('overlay-on', state.overlay);
+    overlayBtn.classList.toggle('on', state.overlay);
+    overlayBtn.setAttribute('aria-pressed', state.overlay ? 'true' : 'false');
+  }
+
+  function setOverlay(on, silent) {
+    state.overlay = !!on;
+    applyOverlay();
+    persist();
+    if (!silent) toast(state.overlay ? '자막을 영상 위에 겹쳐서 보여요' : '자막을 영상 아래에 따로 보여요');
+  }
+
+  overlayBtn.addEventListener('click', function () {
+    if (isFs() && state.overlay) { toast('전체화면에서는 자막이 영상 위에 떠요'); return; }
+    setOverlay(!state.overlay);
+  });
+
+  function fsEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+  }
+  function isFs() { return fs.native || fs.pseudo; }
+
+  function armFsIdle() {
+    fsBar.classList.remove('idle');
+    clearTimeout(fsIdleTimer);
+    fsIdleTimer = setTimeout(function () { if (isFs()) fsBar.classList.add('idle'); }, 3400);
+  }
+
+  function paintFs() {
+    var on = isFs();
+    document.body.classList.toggle('fs-lock', on);
+    playerCard.classList.toggle('is-fs', on);
+    playerWrap.classList.toggle('fs-pseudo', fs.pseudo);
+    fsBar.hidden = !on;
+    if (on) armFsIdle();
+    else { clearTimeout(fsIdleTimer); fsBar.classList.remove('idle'); }
+    var btns = fsBar.querySelectorAll('[data-fsmode]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].dataset.fsmode === state.mode);
+    fsPinyin.classList.toggle('on', state.pinyin);
+  }
+
+  function restoreOverlayAfterFs() {
+    if (state.overlay !== fs.prevOverlay) setOverlay(fs.prevOverlay, true);
+  }
+
+  // 전체화면 API 가 거절되거나 없는 브라우저(모바일·iOS)용 화면 꽉 채움 폴백
+  function enterPseudo() {
+    if (fs.pseudo || fsEl()) return;
+    fs.pseudo = true;
+    fs.native = false;
+    fs.hist = false;
+    try { history.pushState({ subtitleFs: 1 }, ''); fs.hist = true; } catch (e) { fs.hist = false; }
+    paintFs();
+    toast('화면을 꽉 채워서 보여 드려요 · ✕ 나가기로 빠져나올 수 있어요');
+  }
+
+  function enterFs() {
+    if (fs.pending || isFs()) return;
+    fs.prevOverlay = state.overlay;
+    if (!state.overlay) setOverlay(true, true);
+    var el = playerWrap;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (!req) { enterPseudo(); return; }
+    fs.pending = true;
+    var p = null;
+    try { p = req.call(el, { navigationUI: 'hide' }); } catch (e) { p = null; }
+    if (p && typeof p.then === 'function') {
+      p.then(function () {
+        fs.pending = false;
+        if (fsEl() !== playerWrap && !isFs()) enterPseudo();
+      })['catch'](function () {
+        fs.pending = false;
+        enterPseudo();
+      });
+    } else {
+      setTimeout(function () {
+        fs.pending = false;
+        if (fsEl() === playerWrap) { fs.native = true; paintFs(); }
+        else if (!isFs()) enterPseudo();
+      }, 420);
+    }
+  }
+
+  function exitFs() {
+    if (fsEl()) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (ex) { try { ex.call(document); } catch (e) { /* ignore */ } }
+    }
+    var wasPseudo = fs.pseudo;
+    fs.native = false; fs.pseudo = false; fs.pending = false;
+    paintFs();
+    restoreOverlayAfterFs();
+    if (wasPseudo && fs.hist) { fs.hist = false; try { history.back(); } catch (e) { /* ignore */ } }
+  }
+
+  function onFsChange() {
+    var el = fsEl();
+    if (el === playerWrap) {
+      fs.native = true; fs.pseudo = false; fs.pending = false;
+      paintFs();
+      return;
+    }
+    // Esc·뒤로가기 등으로 나갔을 때
+    if (!el && fs.native) {
+      fs.native = false;
+      paintFs();
+      restoreOverlayAfterFs();
+    }
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  window.addEventListener('popstate', function () { if (fs.pseudo) exitFs(); });
+
+  fsBtn.addEventListener('click', enterFs);
+  fsCorner.addEventListener('click', enterFs);
+  fsExit.addEventListener('click', exitFs);
+  fsBar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    armFsIdle();
+    if (b.dataset.fsmode) { state.mode = b.dataset.fsmode; paintMode(); paintFs(); return; }
+    if (b === fsPinyin) { pinyinBtn.click(); paintFs(); return; }
+  });
+  playerWrap.addEventListener('pointerdown', function () { if (isFs()) armFsIdle(); }, true);
 
   /* ============================== 샘플 데이터 ============================== */
   var SAMPLE_CUES = [
@@ -1348,6 +1746,7 @@ main > section{scroll-margin-top:64px}
     state.src = 'none';
     if (yt.player && yt.ready) { try { yt.player.pauseVideo(); } catch (e) {} }
     setCues(sampleCues());
+    resetSubBank();
     openSetup(false);
     demo.t = 0;
     startDemo();
@@ -1362,6 +1761,9 @@ main > section{scroll-margin-top:64px}
     paintMode();
     paintOffset();
     paintSpeed();
+    applyOverlay();
+    paintBank();
+    paintFs();
     loopBtn.classList.toggle('on', state.loop);
     loopBtn.setAttribute('aria-pressed', state.loop ? 'true' : 'false');
     scrollBtn.classList.toggle('on', state.autoscroll);
