@@ -232,8 +232,8 @@ main > section{scroll-margin-top:64px}
     top:max(12px, calc((100vh - 56.25vw) / 2 - 48px));
   }
   .player-card.is-fs .fs-swipe{
-    top:auto;
-    bottom:max(29%, calc((100vh - 56.25vw) / 2 + 96px));
+    top:max(54px, calc((100vh - 56.25vw) / 2 - 4px));
+    bottom:auto;
   }
   @supports (height:100dvh){
     .player-card.is-fs .sub-overlay{
@@ -243,8 +243,8 @@ main > section{scroll-margin-top:64px}
       top:max(12px, calc((100dvh - 56.25vw) / 2 - 48px));
     }
     .player-card.is-fs .fs-swipe{
-      top:auto;
-      bottom:max(29%, calc((100dvh - 56.25vw) / 2 + 96px));
+      top:max(54px, calc((100dvh - 56.25vw) / 2 - 4px));
+      bottom:auto;
     }
   }
 }
@@ -278,7 +278,7 @@ main > section{scroll-margin-top:64px}
   -webkit-tap-highlight-color:transparent;
 }
 .fs-bar button.on{background:rgba(255,122,168,.24); color:#ffd9e6; box-shadow:inset 0 0 0 1px rgba(255,122,168,.5)}
-.fs-bar .fs-exit{background:rgba(255,255,255,.14); color:#fff}
+.fs-bar .fs-exit{background:rgba(255,255,255,.14); color:#fff; min-width:34px; height:29px; padding:0 9px; display:inline-flex; align-items:center; justify-content:center}
 .fs-bar .fs-play{min-width:34px; text-align:center; font-size:12.5px; letter-spacing:.4px; background:rgba(255,122,168,.3); color:#ffe0ec}
 .player-wrap.fs-pseudo{
   position:fixed; inset:0; width:100vw; height:100vh; height:100dvh;
@@ -289,9 +289,9 @@ main > section{scroll-margin-top:64px}
 }
 body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
-/* 전체화면 손가락 밀기 손잡이 (자막 바로 위) */
+/* 전체화면 상단 손가락 밀기 손잡이 (메뉴바 바로 아래) */
 .fs-swipe{
-  position:absolute; left:50%; top:auto; bottom:calc(102px + var(--safe-b)); transform:translateX(-50%);
+  position:absolute; left:50%; top:calc(52px + env(safe-area-inset-top,0px)); bottom:auto; transform:translateX(-50%);
   z-index:24; display:flex; align-items:center; gap:6px;
   padding:5px 12px; border-radius:999px;
   background:rgba(15,18,24,.4); border:1px solid rgba(255,255,255,.16);
@@ -434,8 +434,9 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   .list-tools{padding:0 8px 7px;gap:5px}
   .toolbar{gap:5px;padding:7px 8px}
   .seg button{padding:6px 7px;font-size:11.5px}
-  .chip{padding:6px 9px;font-size:11.5px}
-  .chip .ico{width:11px;height:11px}
+  .chip{padding:6px 9px;font-size:11.5px;min-height:29px;display:inline-flex;align-items:center;justify-content:center}
+  .chip .ico{width:14px;height:14px}
+  .chip.has-ico{padding:6px 10px}
   .chip.has-ico .lbl{display:none}
   .chip.fav{font-size:11px;padding:7px 8px}
   .row{grid-template-columns:38px 1fr auto;gap:6px;padding:8px 6px}
@@ -510,8 +511,8 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
       <div class="fs-bar" id="fsBar" hidden>
         <button type="button" class="fs-play" id="fsPlay" aria-label="재생" title="재생/일시정지">▶</button>
-        <button type="button" class="fs-exit" id="fsExit" aria-label="전체화면 나가기" title="원래 크기로" style="display:inline-flex;align-items:center;gap:4px">
-          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>작게
+        <button type="button" class="fs-exit" id="fsExit" aria-label="전체화면 나가기" title="원래 크기로">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         </button>
         <button type="button" id="fsBack5" aria-label="5초 뒤로" title="5초 뒤로">◀ 5초</button>
         <button type="button" id="fsFwd5" aria-label="5초 앞으로" title="5초 앞으로">5초 ▶</button>
@@ -623,9 +624,9 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
       <div class="field">
         <label>자막 파일 (.srt)</label>
-        <div class="subpicks">
-          <button class="btn ghost" id="pickZhBtn" type="button"><b>중국어</b> .srt</button>
-          <button class="btn ghost" id="pickKoBtn" type="button"><b>한국어</b> .srt</button>
+        <div class="frow">
+          <button class="btn ghost" id="pickSubBtn" type="button">자막 파일 고르기</button>
+          <span class="fname" id="subName">1~2개 한 번에 선택 가능</span>
         </div>
         <div class="substat" id="subStat">
           <div class="line" id="statZh">
@@ -641,14 +642,8 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
             <button class="rm" id="rmKo" type="button" aria-label="한국어 자막 빼기" hidden>✕</button>
           </div>
         </div>
-        <div class="frow mt">
-          <button class="btn ghost sm" id="pickSubBtn" type="button">두 개 한 번에 고르기</button>
-          <span class="fname" id="subName">1~2개 선택 가능</span>
-        </div>
-        <input type="file" id="subFileZh" accept=".srt,.txt,text/plain,application/x-subrip" hidden>
-        <input type="file" id="subFileKo" accept=".srt,.txt,text/plain,application/x-subrip" hidden>
         <input type="file" id="subFile" accept=".srt,.txt,text/plain,application/x-subrip" multiple hidden>
-        <p class="hint">하나만 먼저 올리고 나중에 다른 언어를 올려도 시간에 맞춰 합쳐져요. 파일은 기기 밖으로 나가지 않아요.</p>
+        <p class="hint">중국어·한국어 파일을 함께 고르거나 하나씩 올려도 시간에 맞춰 합쳐져요. 파일은 기기 밖으로 나가지 않아요.</p>
       </div>
 
       <div class="field">
@@ -2007,8 +2002,6 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
   $('#pickVideoBtn').addEventListener('click', function () { $('#videoFile').click(); });
   $('#pickSubBtn').addEventListener('click', function () { $('#subFile').click(); });
-  $('#pickZhBtn').addEventListener('click', function () { $('#subFileZh').click(); });
-  $('#pickKoBtn').addEventListener('click', function () { $('#subFileKo').click(); });
   $('#rmZh').addEventListener('click', function () {
     subBank.zh = null; paintBank();
     if (subBank.ko) { rebuildFromBank(); toast('중국어 자막을 뺐어요'); }
@@ -2027,16 +2020,6 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   $('#subFile').addEventListener('change', function (e) {
     var fl = e.target.files;
     handleSubFiles(fl, null);
-    e.target.value = '';
-  });
-  $('#subFileZh').addEventListener('change', function (e) {
-    var fl = e.target.files;
-    handleSubFiles(fl, 'zh');
-    e.target.value = '';
-  });
-  $('#subFileKo').addEventListener('change', function (e) {
-    var fl = e.target.files;
-    handleSubFiles(fl, 'ko');
     e.target.value = '';
   });
 
