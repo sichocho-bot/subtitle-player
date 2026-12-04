@@ -37,7 +37,7 @@ button{font:inherit;color:inherit}
   -webkit-backdrop-filter:saturate(140%) blur(10px);
   border-bottom:1px solid var(--line);
 }
-.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;letter-spacing:-.2px;flex:1;min-width:0}
+.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;letter-spacing:-.2px;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
 .logo em{font-style:normal;font-size:11px;font-weight:600;color:var(--tx3);letter-spacing:0}
 .bar-actions{display:flex;gap:6px;flex:0 0 auto}
 
@@ -198,6 +198,14 @@ main > section{scroll-margin-top:64px}
   box-shadow:0 10px 30px rgba(0,0,0,.45);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:430px){
+  .logo em{display:none}
+  .logo{font-size:14px}
+  .stage{padding:10px 12px 12px}
+  .list-head{padding:9px 10px 7px}
+  .list-head .clock2{font-size:10.5px}
+}
 
 @media (min-width:760px){
   main{padding:14px 14px 0}
