@@ -1698,7 +1698,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
 
-  window.addEventListener('popstate', function () { if (fs.pseudo) exitFs(); });
+  window.addEventListener('popstate', function () { if (fs.pseudo) { fs.hist = false; exitFs(); } });
 
   fsBtn.addEventListener('click', enterFs);
   fsCorner.addEventListener('click', enterFs);
