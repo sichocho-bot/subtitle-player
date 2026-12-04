@@ -232,8 +232,8 @@ main > section{scroll-margin-top:64px}
     top:max(12px, calc((100vh - 56.25vw) / 2 - 48px));
   }
   .player-card.is-fs .fs-swipe{
-    top:max(56px, calc((100vh - 56.25vw) / 2 - 4px));
-    bottom:auto;
+    top:auto;
+    bottom:max(29%, calc((100vh - 56.25vw) / 2 + 96px));
   }
   @supports (height:100dvh){
     .player-card.is-fs .sub-overlay{
@@ -243,8 +243,8 @@ main > section{scroll-margin-top:64px}
       top:max(12px, calc((100dvh - 56.25vw) / 2 - 48px));
     }
     .player-card.is-fs .fs-swipe{
-      top:max(56px, calc((100dvh - 56.25vw) / 2 - 4px));
-      bottom:auto;
+      top:auto;
+      bottom:max(29%, calc((100dvh - 56.25vw) / 2 + 96px));
     }
   }
 }
@@ -289,9 +289,9 @@ main > section{scroll-margin-top:64px}
 }
 body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
-/* 전체화면 상단 손가락 밀기 손잡이 (자막과 겹치지 않게 메뉴바 아래) */
+/* 전체화면 손가락 밀기 손잡이 (자막 바로 위) */
 .fs-swipe{
-  position:absolute; left:50%; top:calc(54px + env(safe-area-inset-top,0px)); bottom:auto; transform:translateX(-50%);
+  position:absolute; left:50%; top:auto; bottom:calc(102px + var(--safe-b)); transform:translateX(-50%);
   z-index:24; display:flex; align-items:center; gap:6px;
   padding:5px 12px; border-radius:999px;
   background:rgba(15,18,24,.4); border:1px solid rgba(255,255,255,.16);
