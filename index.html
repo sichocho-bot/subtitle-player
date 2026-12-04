@@ -159,14 +159,18 @@ main > section{scroll-margin-top:64px}
 }
 .ov-box.empty{background:transparent;padding:0}
 .ov-zh{
-  font-size:clamp(12px,3.6vw,22px); font-size:clamp(12px,3.8cqw,28px);
+  font-size:clamp(14.5px,3.9vw,19px); font-size:clamp(14.5px,4cqw,19px);
   line-height:1.55; font-weight:650; color:#fff; letter-spacing:.2px; word-break:normal;
   text-shadow:0 2px 6px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.9);
 }
 .ov-ko{
-  font-size:clamp(10px,2.6vw,15px); font-size:clamp(10px,2.7cqw,19px);
-  line-height:1.38; color:#eef3fb; margin-top:2px; font-weight:500;
+  font-size:clamp(12.5px,3.2vw,15.5px); font-size:clamp(12.5px,3.3cqw,15.5px);
+  line-height:1.4; color:#eef3fb; margin-top:2px; font-weight:500;
   text-shadow:0 2px 6px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.9);
+}
+@media (orientation: landscape){
+  .player-card.is-fs .ov-zh{font-size:clamp(15px,2.4cqw,20px)}
+  .player-card.is-fs .ov-ko{font-size:clamp(12.5px,1.9cqw,16px)}
 }
 .sub-overlay rt{font-size:.5em;color:#9fd8ff;font-weight:600;line-height:1}
 .player-card.overlay-on .stage{display:none}
