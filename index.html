@@ -222,14 +222,26 @@ main > section{scroll-margin-top:64px}
 .player-card.overlay-on .stage{display:none}
 .player-card:not(.overlay-on) .sub-overlay{display:none}
 
-/* 세로 전체화면: 자막을 화면 맨 아래가 아니라 16:9 영상 바로 아래에 붙인다 */
+/* 세로 전체화면: 자막·메뉴바·밀기 손잡이를 16:9 영상 위아래에 맞게 배치 */
 @media (orientation: portrait){
   .player-card.is-fs .sub-overlay{
     bottom:max(16%, calc((100vh - 56.25vw) / 2 + 10px));
   }
+  .player-card.is-fs .fs-bar{
+    top:max(12px, calc((100vh - 56.25vw) / 2 - 48px));
+  }
+  .player-card.is-fs .fs-swipe{
+    bottom:max(12px, calc((100vh - 56.25vw) / 2 - 42px));
+  }
   @supports (height:100dvh){
     .player-card.is-fs .sub-overlay{
       bottom:max(16%, calc((100dvh - 56.25vw) / 2 + 10px));
+    }
+    .player-card.is-fs .fs-bar{
+      top:max(12px, calc((100dvh - 56.25vw) / 2 - 48px));
+    }
+    .player-card.is-fs .fs-swipe{
+      bottom:max(12px, calc((100dvh - 56.25vw) / 2 - 42px));
     }
   }
 }
