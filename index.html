@@ -292,6 +292,10 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   .stage{padding:10px 12px 12px}
   .list-head{padding:9px 10px 7px}
   .list-head .clock2{font-size:10.5px}
+  .toolbar{gap:5px;padding:7px 8px}
+  .seg button{padding:6px 7px;font-size:11.5px}
+  .chip{padding:6px 9px;font-size:11.5px}
+  .chip .ico{width:11px;height:11px}
 }
 
 @media (min-width:760px){
@@ -1456,7 +1460,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   // 설정 패널
   var setupBody = $('#setupBody'), setupToggle = $('#setupToggle');
   function openSetup(force) {
-    var open = force != null ? force : !setupBody.hidden;
+    var open = force != null ? force : setupBody.hidden;
     setupBody.hidden = !open;
     setupToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) setTimeout(function () { $('#setupCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
