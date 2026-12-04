@@ -119,6 +119,9 @@ video.layer{object-fit:contain;background:#000}
 }
 .stage ruby{ruby-position:over}
 .stage ruby rt{font-size:.5em;color:var(--blue);font-weight:600;letter-spacing:0;line-height:1}
+/* 긴 병음(shì·zhǎng)이 이웃 글자와 겹치지 않게 */
+.stage .zh ruby,.row .zh ruby,.ov-zh ruby{margin:0 2px}
+.stage .zh ruby rt,.row .zh ruby rt,.ov-zh ruby rt{padding:0 .5px}
 .stage .clock{
   position:absolute; right:10px; top:7px; font-size:10.5px; color:#a3abb9;
   font-variant-numeric:tabular-nums;
@@ -323,10 +326,19 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 .substat .rm{border:0;background:transparent;color:#a3abb9;padding:2px;font-size:12px;line-height:1;cursor:pointer}
 
 /* ---------- transcript ---------- */
-.list-head{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.list-head{display:flex;align-items:center;gap:6px;padding:10px 12px 6px;flex-wrap:wrap}
 .list-head .title{font-size:13px;font-weight:800;color:#232a36}
-.list-head .meta{font-size:11px;color:var(--tx3);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list-head .clock2{font-size:11px;color:#98a1b0;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px}
+.list-head .meta{font-size:11px;color:var(--tx3);flex:1 0 100%;order:6;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:1px}
+.list-head .clock2{font-size:11px;color:#98a1b0;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px;margin-left:auto;order:2}
+.list-head #exportBtn{order:3}
+.list-tabs{display:flex;gap:5px;order:1;flex:0 0 auto}
+.list-tabs .tab{
+  border:1px solid var(--line);background:var(--card2);color:var(--tx2);
+  border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;
+  white-space:nowrap;-webkit-tap-highlight-color:transparent;
+}
+.list-tabs .tab.on{background:var(--accent-soft);color:#c2275f;box-shadow:inset 0 0 0 1px rgba(232,76,136,.35)}
+.list-tabs .tab .n{font-variant-numeric:tabular-nums}
 .list-tools{display:flex;gap:6px;align-items:center;padding:0 10px 8px}
 .searchbox{
   flex:1;min-width:0;display:flex;align-items:center;gap:6px;
@@ -388,6 +400,120 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 .row .act:active{background:var(--card2)}
 .row .act.star{min-width:24px;text-align:center;font-size:12px;color:#8a93a3;padding:2px 4px}
 .row .act.star.on{color:#d99400;border-color:#f2d79c;background:#fffbf0}
+.row.untimed .t{color:#c9cfda}
+.row.sync-on{background:rgba(29,111,214,.08);box-shadow:inset 0 0 0 1px rgba(29,111,214,.34)}
+.row.sync-on .t{color:#1a5fae;font-weight:800}
+
+/* ---------- 단어장 하이라이트 · 칩 ---------- */
+.vw{
+  cursor:pointer; border-radius:3px; padding:0 1px;
+  background:linear-gradient(transparent 66%, rgba(255,158,193,.42) 66%, rgba(255,158,193,.42) 92%, transparent 92%);
+  -webkit-tap-highlight-color:transparent; box-decoration-break:clone; -webkit-box-decoration-break:clone;
+}
+.vw:active{background:rgba(255,158,193,.55)}
+.stage .vw{background:linear-gradient(transparent 70%, rgba(255,158,193,.38) 70%, rgba(255,158,193,.38) 94%, transparent 94%)}
+.row .vw{background:linear-gradient(transparent 68%, rgba(255,170,200,.36) 68%, rgba(255,170,200,.36) 94%, transparent 94%)}
+.ov-zh .vw{background:none;border-bottom:1.5px solid rgba(255,170,200,.8);padding:0}
+.stage-chips{
+  display:flex;gap:6px;padding:0 12px 9px;overflow-x:auto;scrollbar-width:none;
+  background:#f3f6fa;-webkit-overflow-scrolling:touch;
+}
+.stage-chips::-webkit-scrollbar{display:none}
+.wchip{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+  border:1px solid rgba(232,76,136,.3);background:#fff;color:#c2275f;
+  border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;white-space:nowrap;
+}
+.wchip:active{background:#ffeef5}
+.wchip em{font-style:normal;font-weight:600;color:var(--tx2);font-size:11px}
+
+/* ---------- 단어장 탭 ---------- */
+.vocab-pane{padding:0 10px 12px}
+.vocab-add{display:flex;gap:6px;margin:2px 2px 10px}
+.vocab-add input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--card2);
+  color:var(--tx);padding:9px 11px;font-size:16px;font-family:inherit;outline:none;
+}
+.vocab-add input:focus{background:#fff;border-color:rgba(232,76,136,.55);box-shadow:0 0 0 3px rgba(232,76,136,.1)}
+.vocab-list{max-height:min(52vh,470px);overflow:auto;overscroll-behavior:contain;padding:0 2px}
+.vcard{
+  display:flex;align-items:center;gap:8px;padding:9px 10px;margin-bottom:6px;
+  border:1px solid var(--line);border-radius:12px;background:var(--card2);
+}
+.vc-main{flex:1;min-width:0}
+.vc-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.vc-w{font-size:19px;font-weight:750;color:#161b24;letter-spacing:.4px}
+.vc-py{font-size:11.5px;font-weight:700;color:var(--blue)}
+.vc-ko{font-size:12.5px;color:var(--tx2);line-height:1.45;margin-top:1px}
+.vc-acts{display:flex;gap:4px;flex:0 0 auto}
+.vc-btn{
+  border:1px solid var(--line);background:#fff;color:var(--tx2);border-radius:8px;
+  padding:4px 7px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.vc-btn.del{color:#b25;}
+.vocab-empty{padding:22px 16px 26px;text-align:center;color:var(--tx3);font-size:12.5px;line-height:1.6}
+.vocab-empty b{display:block;color:#7c8698;font-size:13px;margin-bottom:3px}
+
+/* ---------- 싱크 찍기 바 ---------- */
+.syncbar{padding:10px 12px 11px;background:linear-gradient(180deg,#fff5f9,#fff);border-bottom:1px solid var(--line)}
+.syncbar .sb-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.syncbar .sb-title{font-size:12.5px;font-weight:800;color:#b52c5e;white-space:nowrap}
+.syncbar .sb-prog{font-size:11.5px;font-weight:800;color:#8a93a3;font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
+.syncbar .sb-hint{font-size:10.5px;color:#a3abb9;font-weight:600}
+.syncbar .sb-now{
+  font-size:12.5px;color:#3b4353;background:#fff;border:1px solid #f2dbe6;border-radius:10px;
+  padding:8px 10px;line-height:1.45;margin-bottom:7px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.syncbar .sb-now .k{display:inline-block;font-size:10.5px;font-weight:800;color:#b52c5e;margin-right:6px}
+.syncbar .sb-now.done{color:#0e7a52;border-color:rgba(14,156,104,.3);background:rgba(14,156,104,.05)}
+.syncbar .sb-now.done .k{color:#0e7a52}
+#syncTap{width:100%;font-size:14.5px;padding:12px;font-weight:800;margin-bottom:6px}
+.syncbar .sb-btns{display:flex;gap:5px}
+.syncbar .sb-btns .btn{flex:1;padding:8px 6px;font-size:12px}
+
+/* ---------- 낱말 뜻 풍선 ---------- */
+.word-tip{
+  position:fixed;z-index:210;max-width:min(80vw,320px);
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:8px 12px;box-shadow:0 12px 30px rgba(17,24,39,.2);
+  font-size:12.5px;line-height:1.45;pointer-events:none;
+  display:flex;flex-direction:column;gap:1px;
+}
+.word-tip b{font-size:17px;color:#161b24;letter-spacing:.5px;font-weight:750}
+.word-tip .py{font-size:11.5px;color:var(--blue);font-weight:700}
+.word-tip .ko{font-size:12.5px;color:var(--tx2);margin-top:1px}
+
+/* ---------- 곡 보관함 시트 ---------- */
+.sheet-mask{
+  position:fixed;inset:0;z-index:200;background:rgba(15,18,24,.45);
+  display:flex;align-items:flex-end;justify-content:center;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+.sheet{
+  width:100%;max-width:520px;max-height:84vh;background:var(--card);
+  border-radius:18px 18px 0 0;display:flex;flex-direction:column;
+  box-shadow:0 -14px 40px rgba(17,24,39,.28);padding-bottom:calc(6px + var(--safe-b));
+}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:14px 14px 8px}
+.sheet-head b{font-size:14.5px;flex:1;color:#232a36}
+.sheet-save{display:flex;gap:6px;padding:0 14px 10px}
+.sheet-save input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:9px 12px;
+  font-size:16px;font-family:inherit;background:var(--card2);color:var(--tx);outline:none;
+}
+.sheet-save input:focus{background:#fff;border-color:rgba(232,76,136,.55);box-shadow:0 0 0 3px rgba(232,76,136,.1)}
+.sheet-list{overflow:auto;padding:0 10px 8px;flex:1;overscroll-behavior:contain}
+.lib-item{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:6px 8px;margin-bottom:6px}
+.lib-item.cur{border-color:rgba(232,76,136,.45);background:var(--accent-soft)}
+.lib-open{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.lib-open b{font-size:13px;font-weight:800;color:#232a36;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-open span{font-size:11px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.lib-del{border:1px solid var(--line);background:#fff;color:#98a1b0;border-radius:9px;width:28px;height:28px;font-size:12px;cursor:pointer;flex:0 0 auto}
+.lib-empty{padding:20px 12px;text-align:center;color:var(--tx3);font-size:12.5px;line-height:1.6}
+.sheet-note{padding:0 16px 12px;font-size:11px;color:var(--tx3);line-height:1.5;margin:0}
+body.sheet-open{overflow:hidden}
 
 /* ---------- setup ---------- */
 .setup-head{
@@ -460,6 +586,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   <div class="logo">🎬 자막 싱크 <em>유튜브 · 내 영상</em></div>
   <div class="bar-actions">
     <button class="btn ghost sm" id="sampleBtn" type="button">샘플</button>
+    <button class="btn ghost sm" id="libBtn" type="button" aria-haspopup="dialog">📚 보관함</button>
     <button class="btn sm" id="setupBtn" type="button">영상·자막</button>
   </div>
 </header>
@@ -545,6 +672,8 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       </div>
     </div>
 
+    <div class="stage-chips" id="stageChips" hidden aria-label="지금 줄의 단어장 단어"></div>
+
     <div class="toolbar">
       <button class="chip play" id="playBtn" type="button" aria-label="재생" title="재생 · 일시정지">▶</button>
       <button class="chip has-ico" id="fsBtn" type="button" aria-label="전체화면" title="영상과 자막을 함께 전체화면">
@@ -566,6 +695,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       </div>
       <button class="chip" id="speedBtn" type="button">1.0x</button>
       <button class="chip" id="loopBtn" type="button" aria-pressed="false">구간반복</button>
+      <button class="chip" id="syncChip" type="button" title="가사를 틀면서 한 줄씩 시간 찍기">⏱ 싱크</button>
       <button class="chip on" id="scrollBtn" type="button" aria-pressed="true">자동스크롤</button>
     </div>
 
@@ -577,11 +707,30 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
   <section class="card">
     <div class="list-head">
-      <span class="title">대사 목록</span>
+      <div class="list-tabs" role="tablist" aria-label="대사 목록 · 단어장">
+        <button class="tab on" id="tabLines" type="button" role="tab" aria-selected="true">대사 목록</button>
+        <button class="tab" id="tabVocab" type="button" role="tab" aria-selected="false">단어장 <span class="n" id="vocabCount">0</span></button>
+      </div>
       <span class="clock2" id="clock"></span>
-      <span class="meta" id="listMeta">자막 없음</span>
       <button class="btn ghost xs" id="exportBtn" type="button">.srt 저장</button>
+      <span class="meta" id="listMeta">자막 없음</span>
     </div>
+
+    <div class="syncbar" id="syncBar" hidden>
+      <div class="sb-top">
+        <span class="sb-title">⏱️ 싱크 찍기</span>
+        <span class="sb-prog" id="syncProg">0 / 0</span>
+      </div>
+      <div class="sb-hint" id="syncHint">노래를 틀고 「다음 줄 찍기」를 한 줄씩 눌러요</div>
+      <div class="sb-now" id="syncNow"></div>
+      <button class="btn primary" id="syncTap" type="button">다음 줄 찍기</button>
+      <div class="sb-btns">
+        <button class="btn ghost" id="syncUndo" type="button">되돌리기</button>
+        <button class="btn ghost" id="syncSrt" type="button">.srt로 저장</button>
+        <button class="btn ghost" id="syncDone" type="button">끝내기</button>
+      </div>
+    </div>
+
     <div class="list-tools">
       <div class="searchbox">
         <svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.4 4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -595,6 +744,17 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     <div class="list-no-match" id="listNoMatch" hidden></div>
     <div class="list-empty" id="listEmpty">
       자막을 넣으면 여기에 대사가 쌓여요.<br>줄을 누르면 그 장면으로 바로 이동!
+    </div>
+    <div class="vocab-pane" id="vocabPane" hidden>
+      <div class="vocab-add">
+        <input id="vocabQuick" type="search" autocomplete="off" placeholder="단어 | 뜻  (병음은 자동으로)" aria-label="단어장에 바로 추가">
+        <button class="btn primary sm" id="vocabQuickAdd" type="button">추가</button>
+      </div>
+      <div class="vocab-list" id="vocabList"></div>
+      <div class="vocab-empty" id="vocabEmpty">
+        <b>단어장이 비어 있어요</b>
+        영상·자막 넣기의 「단어장 붙여넣기」에서<br>단어들을 한 번에 담아 보세요.
+      </div>
     </div>
   </section>
 
@@ -647,14 +807,26 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       </div>
 
       <div class="field">
-        <label for="pasteInput">시간 적힌 자막 붙여넣기</label>
-        <textarea id="pasteInput" rows="5" spellcheck="false" placeholder="여기에 자막 텍스트를 붙여넣으세요 (예: 00:12 중국어 | 한국어)"></textarea>
+        <label for="pasteInput">자막 · 가사 붙여넣기</label>
+        <textarea id="pasteInput" rows="5" spellcheck="false" placeholder="시간이 있으면 그대로, 없으면 가사로 넣어요&#10;00:12 大家好 | 여러분 안녕하세요&#10;或&#10;没有你的城市 下起了雨&#10;네가 없는 이 도시엔 비가 내려"></textarea>
         <div class="frow mt">
           <button class="btn" id="applyPasteBtn" type="button">자막 적용</button>
-          <button class="btn ghost" id="pasteExampleBtn" type="button">예시 채우기</button>
+          <button class="btn ghost" id="pasteExampleBtn" type="button">예시</button>
+          <button class="btn ghost" id="pasteLyricExampleBtn" type="button">가사 예시</button>
           <button class="btn ghost" id="clearBtn" type="button">지우기</button>
         </div>
-        <p class="hint">시간 뒤에 <b>중국어 | 병음 | 한국어</b> 순서로 쓰면 병음도 그대로 써요. 병음이 없으면 자동으로 붙여요.</p>
+        <p class="hint">시간(<b>00:12</b>)이 있으면 그 자리에 뜨고, 시간 없이 <b>중국어 | 한국어</b>나 중국어 줄·한국어 줄을 번갈아 넣으면 <b>⏱ 싱크 찍기</b>로 한 줄씩 시간을 찍을 수 있어요. 병음이 없으면 자동으로 붙여요.</p>
+      </div>
+
+      <div class="field">
+        <label for="vocabPaste">단어장 붙여넣기</label>
+        <textarea id="vocabPaste" rows="4" spellcheck="false" placeholder="苹果 | 사과&#10;喜欢 | xǐhuan | 좋아하다&#10;歌词 | 가사"></textarea>
+        <div class="frow mt">
+          <button class="btn" id="vocabApplyBtn" type="button">단어장에 담기</button>
+          <button class="btn ghost" id="vocabExampleBtn" type="button">예시</button>
+          <button class="btn ghost" id="vocabClearBtn" type="button">단어장 비우기</button>
+        </div>
+        <p class="hint"><b>단어 | 뜻</b> 또는 <b>단어 | 병음 | 뜻</b> — 탭·콜론·여러 칸 띄어쓰기도 돼요. 담은 단어는 대사와 자막에 밑줄로 표시되고, 누르면 뜻이 떠요.</p>
       </div>
     </div>
   </section>
@@ -666,6 +838,22 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="word-tip" id="wordTip" hidden></div>
+
+<div class="sheet-mask" id="libMask" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="곡 보관함">
+    <div class="sheet-head">
+      <b>📚 곡 보관함</b>
+      <button class="btn ghost xs" id="libClose" type="button">닫기</button>
+    </div>
+    <div class="sheet-save">
+      <input id="libTitle" type="text" autocomplete="off" placeholder="곡 제목">
+      <button class="btn primary sm" id="libSave" type="button">지금 곡 저장</button>
+    </div>
+    <div class="sheet-list" id="libList"></div>
+    <p class="sheet-note">제목 · 유튜브 링크 · 자막/가사 · 단어장을 한 세트로 이 브라우저에만 저장해요.</p>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -746,8 +934,15 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     ytId: '',            // 마지막으로 본 유튜브 영상
     ytUrl: '',
     lastTime: 0,         // 마지막 재생 위치(초)
-    lastSrc: 'none'
+    lastSrc: 'none',
+    vocab: [],           // [{ w, py, ko }] 단어장
+    title: '',           // 곡 제목
+    libId: '',           // 보관함에서 연 곡 id
+    unsynced: false,     // 시간이 아직 없는 가사
+    syncing: false,      // 싱크 찍기 모드
+    syncIdx: 0           // 다음에 찍을 줄
   };
+  var vocabVersion = 0;
 
   var DEMO_DURATION = 62;
   function demoDur() {
@@ -924,58 +1119,291 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     return pinyinLoader;
   }
 
-  function rubyHtml(text, pyTokens) {
+  // 글자별 병음 표를 만든다 (자막에 적힌 병음이 있으면 그것을 우선)
+  function perCharPinyin(text, pyTokens) {
+    var chars = Array.from(text);
+    var map = new Array(chars.length);
+    for (var i = 0; i < map.length; i++) map[i] = '';
+    var cjkCount = 0;
+    for (var j = 0; j < chars.length; j++) if (CJK.test(chars[j])) cjkCount++;
+    if (pyTokens && pyTokens.length === cjkCount && cjkCount > 0) {
+      var ti = 0;
+      for (var k = 0; k < chars.length; k++) if (CJK.test(chars[k])) map[k] = pyTokens[ti++] || '';
+      return map;
+    }
+    if (pyTokens && pyTokens.length === chars.length) {
+      for (var m = 0; m < chars.length; m++) map[m] = pyTokens[m] || '';
+      return map;
+    }
+    if (!window.pinyinPro) return map;
+    var run = '', runStart = 0;
+    function flush() {
+      if (!run) return;
+      var arr = null;
+      try { arr = window.pinyinPro.pinyin(run, { toneType: 'symbol', type: 'array' }); } catch (e) { arr = null; }
+      var rc = Array.from(run);
+      if (arr && arr.length === rc.length) {
+        for (var q = 0; q < rc.length; q++) map[runStart + q] = arr[q] || '';
+      }
+      run = '';
+    }
+    for (var c = 0; c < chars.length; c++) {
+      if (CJK.test(chars[c])) { if (!run) runStart = c; run += chars[c]; }
+      else flush();
+    }
+    flush();
+    return map;
+  }
+
+  function findVocab(w) {
+    var key = String(w || '').replace(/\s+/g, '');
+    for (var i = 0; i < state.vocab.length; i++) {
+      if (String(state.vocab[i].w).replace(/\s+/g, '') === key) return state.vocab[i];
+    }
+    return null;
+  }
+
+  // 대사 안에서 단어장 단어가 나온 자리들을 찾는다 (긴 단어 우선)
+  function vocabHits(text) {
+    var out = [];
+    if (!text || !state.vocab.length) return out;
+    var chars = Array.from(text);
+    var words = state.vocab.slice().sort(function (a, b) {
+      return Array.from(b.w).length - Array.from(a.w).length;
+    });
+    var i = 0;
+    while (i < chars.length) {
+      var hit = null;
+      for (var v = 0; v < words.length; v++) {
+        var wc = Array.from(words[v].w);
+        if (!wc.length || i + wc.length > chars.length) continue;
+        var ok = true;
+        for (var x = 0; x < wc.length; x++) { if (chars[i + x] !== wc[x]) { ok = false; break; } }
+        if (ok) { hit = { s: i, len: wc.length, entry: words[v] }; break; }
+      }
+      if (hit) { out.push(hit); i += hit.len; } else i++;
+    }
+    return out;
+  }
+
+  function rubyHtml(text, pyTokens, opts) {
     if (!text) return '';
-    var key = text + '\u0000' + (pyTokens ? pyTokens.join(' ') : '');
+    opts = opts || {};
+    var useHl = opts.hl !== false && state.vocab.length > 0;
+    var key = text + '\u0000' + (pyTokens ? pyTokens.join(' ') : '') + '\u0000' + (useHl ? 'v' + vocabVersion : '-');
     if (pinyinCache.has(key)) return pinyinCache.get(key);
 
     var chars = Array.from(text);
-    var cjkCount = 0;
-    for (var i = 0; i < chars.length; i++) if (CJK.test(chars[i])) cjkCount++;
+    var pin = perCharPinyin(text, pyTokens);
+    var havePin = !!window.pinyinPro;
+    if (pyTokens && pyTokens.length) havePin = true;
 
-    var tokens = null;
-    if (pyTokens && pyTokens.length === cjkCount && cjkCount > 0) tokens = pyTokens;
-    else if (pyTokens && pyTokens.length === chars.length) tokens = pyTokens;
-
+    var hits = useHl ? vocabHits(text) : [];
+    var h = 0;
     var html = '';
-    if (tokens) {
-      var ti = 0;
-      for (var c = 0; c < chars.length; c++) {
-        var ch = chars[c];
-        if (CJK.test(ch)) {
-          var p = tokens[ti++] || '';
-          html += p ? '<ruby>' + esc(ch) + '<rt>' + esc(p) + '</rt></ruby>' : esc(ch);
-        } else html += esc(ch);
-      }
-    } else if (window.pinyinPro) {
-      var run = '';
-      var flush = function () {
-        if (!run) return;
-        var arr = null;
-        try { arr = window.pinyinPro.pinyin(run, { toneType: 'symbol', type: 'array' }); } catch (e) { arr = null; }
-        var rc = Array.from(run);
-        if (arr && arr.length === rc.length) {
-          for (var q = 0; q < rc.length; q++) {
-            html += arr[q] ? '<ruby>' + esc(rc[q]) + '<rt>' + esc(arr[q]) + '</rt></ruby>' : esc(rc[q]);
-          }
-        } else {
-          html += esc(run);
+    for (var c = 0; c < chars.length; c++) {
+      if (h < hits.length && hits[h].s === c) {
+        var hit = hits[h++];
+        var inner = '';
+        for (var q = 0; q < hit.len; q++) {
+          var wc = chars[c + q], wp = pin[c + q];
+          inner += (CJK.test(wc) && wp) ? '<ruby>' + esc(wc) + '<rt>' + esc(wp) + '</rt></ruby>' : esc(wc);
         }
-        run = '';
-      };
-      for (var k = 0; k < chars.length; k++) {
-        if (CJK.test(chars[k])) run += chars[k];
-        else { flush(); html += esc(chars[k]); }
+        html += '<span class="vw" data-w="' + esc(hit.entry.w) + '">' + inner + '</span>';
+        c += hit.len - 1;
+        continue;
       }
-      flush();
-    } else {
-      html = esc(text);
+      var ch = chars[c], p = pin[c];
+      html += (CJK.test(ch) && p) ? '<ruby>' + esc(ch) + '<rt>' + esc(p) + '</rt></ruby>' : esc(ch);
     }
 
     if (pinyinCache.size > 2500) pinyinCache.clear();
     // 병음 라이브러리가 아직 안 왔을 때 만든 결과는 캐시하지 않는다(나중에 다시 그린다)
-    if (tokens || window.pinyinPro) pinyinCache.set(key, html);
+    if (havePin) pinyinCache.set(key, html);
     return html;
+  }
+
+  /* ============================== 단어장 ============================== */
+  var vocabPane = $('#vocabPane'), vocabList = $('#vocabList'), vocabEmpty = $('#vocabEmpty');
+  var vocabCount = $('#vocabCount'), stageChips = $('#stageChips'), wordTip = $('#wordTip');
+  var tipTimer = null;
+
+  function normWord(s) { return String(s == null ? '' : s).replace(/\s+/g, '').trim(); }
+
+  // "단어 | 병음 | 뜻" · "단어: 뜻" · 탭 · 여러 칸 공백까지 받아 준다
+  function parseVocabLine(line) {
+    var raw = String(line == null ? '' : line).replace(/\t+/g, '|').trim();
+    if (!raw) return null;
+    var parts = null;
+    var colon = raw.search(/[:：]/);
+    if (/[|｜]/.test(raw)) parts = raw.split(/\s*[|｜]\s*/);
+    else if (colon > 0) parts = [raw.slice(0, colon), raw.slice(colon + 1)];
+    else if (/\s{2,}/.test(raw)) parts = raw.split(/\s{2,}/);
+    else parts = raw.split(/\s+/);
+    parts = parts.map(function (p) { return String(p).trim(); }).filter(function (p) { return p.length > 0; });
+    if (!parts.length) return null;
+    if (parts.length === 1) {
+      return CJK.test(parts[0]) ? { w: parts[0], py: '', ko: '' } : null;
+    }
+    var w = parts[0], py = '', ko = '';
+    if (parts.length >= 3) {
+      py = parts[1];
+      ko = parts.slice(2).join(' ');
+    } else {
+      // 병음만 적힌 두 번째 칸이면 병음으로, 아니면 뜻으로
+      if (CJK.test(parts[0]) && !HANGUL.test(parts[1]) && looksLikePinyin(parts[1])) py = parts[1];
+      else ko = parts[1];
+    }
+    if (!w) return null;
+    return { w: w, py: py, ko: ko };
+  }
+
+  function addVocab(entries) {
+    var added = 0, updated = 0;
+    (entries || []).forEach(function (e) {
+      if (!e || !e.w) return;
+      var w = normWord(e.w);
+      if (!w) return;
+      var obj = { w: w, py: String(e.py || '').trim(), ko: String(e.ko || '').trim() };
+      var exist = findVocab(w);
+      if (exist) {
+        exist.w = obj.w; exist.py = obj.py || exist.py; exist.ko = obj.ko || exist.ko;
+        updated++;
+      } else {
+        state.vocab.push(obj);
+        added++;
+      }
+    });
+    if (added || updated) {
+      vocabVersion++;
+      fillVocabPinyin();
+      renderVocab();
+      refreshVocabPaint();
+      persist();
+    }
+    return { added: added, updated: updated };
+  }
+
+  function removeVocab(w) {
+    var before = state.vocab.length;
+    var key = normWord(w);
+    state.vocab = state.vocab.filter(function (v) { return normWord(v.w) !== key; });
+    if (state.vocab.length === before) return;
+    vocabVersion++;
+    renderVocab();
+    refreshVocabPaint();
+    persist();
+    toast('단어장에서 뺐어요');
+  }
+
+  // 병음이 없는 단어는 pinyin-pro로 채운다
+  function fillVocabPinyin() {
+    var missing = state.vocab.filter(function (v) { return !v.py; });
+    if (!missing.length) return;
+    function run() {
+      var changed = false;
+      missing.forEach(function (v) {
+        if (v.py) return;
+        try { v.py = window.pinyinPro.pinyin(v.w, { toneType: 'symbol' }) || ''; } catch (e) { /* ignore */ }
+        if (v.py) changed = true;
+      });
+      if (changed) {
+        vocabVersion++;
+        renderVocab();
+        refreshVocabPaint();
+        persist();
+      }
+    }
+    if (window.pinyinPro) run();
+    else loadPinyin().then(function (ok) { if (ok) run(); });
+  }
+
+  function renderVocab() {
+    if (!vocabList) return;
+    var arr = state.vocab;
+    if (vocabCount) vocabCount.textContent = String(arr.length);
+    if (!arr.length) {
+      vocabList.innerHTML = '';
+      vocabEmpty.hidden = false;
+      return;
+    }
+    vocabEmpty.hidden = true;
+    vocabList.innerHTML = arr.map(function (v) {
+      return '<div class="vcard" data-w="' + esc(v.w) + '">' +
+        '<div class="vc-main">' +
+          '<div class="vc-top"><span class="vc-w">' + esc(v.w) + '</span>' +
+            (v.py ? '<span class="vc-py">' + esc(v.py) + '</span>' : '') + '</div>' +
+          (v.ko ? '<div class="vc-ko">' + esc(v.ko) + '</div>' : '') +
+        '</div>' +
+        '<div class="vc-acts">' +
+          '<button class="vc-btn" type="button" data-act="copy">복사</button>' +
+          '<button class="vc-btn del" type="button" data-act="del">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // 단어장이 바뀌면 대사 목록의 하이라이트를 다시 그린다
+  function refreshVocabPaint() {
+    var rows = listEl.children;
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].dataset.painted = '0';
+      var zhEl = rows[i].children[1] && rows[i].children[1].children[0];
+      if (zhEl) zhEl.textContent = '';
+    }
+    if (rows.length) observeRows();
+    if (state.active >= 0 && rows[state.active]) paintRow(rows[state.active]);
+    renderStage();
+  }
+
+  // 지금 줄에 나온 단어들을 자막 바로 아래 칩으로
+  function renderChips(cue, zh) {
+    if (!stageChips) return;
+    var hits = (cue && zh) ? vocabHits(zh) : [];
+    var seen = {}, list = [];
+    for (var i = 0; i < hits.length; i++) {
+      var w = hits[i].entry.w;
+      if (seen[w]) continue;
+      seen[w] = 1; list.push(hits[i].entry);
+    }
+    if (!list.length) {
+      stageChips.hidden = true;
+      stageChips.innerHTML = '';
+      return;
+    }
+    stageChips.hidden = false;
+    stageChips.innerHTML = list.map(function (v) {
+      var sub = v.ko || v.py || '';
+      return '<button class="wchip" type="button" data-w="' + esc(v.w) + '">' +
+        '<b>' + esc(v.w) + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</button>';
+    }).join('');
+  }
+
+  function showWordTip(w, x, y) {
+    var v = findVocab(w);
+    if (!v) return;
+    wordTip.innerHTML = '<b>' + esc(v.w) + '</b>' +
+      (v.py ? '<span class="py">' + esc(v.py) + '</span>' : '') +
+      (v.ko ? '<span class="ko">' + esc(v.ko) + '</span>' : '');
+    wordTip.hidden = false;
+    var r = wordTip.getBoundingClientRect();
+    var vw = window.innerWidth || 390;
+    var left = Math.max(8, Math.min(x - r.width / 2, vw - r.width - 8));
+    var top = y - r.height - 12;
+    if (top < 8) top = y + 22;
+    wordTip.style.left = Math.round(left) + 'px';
+    wordTip.style.top = Math.round(top) + 'px';
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(hideTip, 3400);
+  }
+  function showWordTipAt(w, el) {
+    if (!el) { showWordTip(w, window.innerWidth / 2, 140); return; }
+    var r = el.getBoundingClientRect();
+    showWordTip(w, r.left + r.width / 2, r.top);
+  }
+  function hideTip() {
+    if (wordTip) wordTip.hidden = true;
+    clearTimeout(tipTimer);
   }
 
   /* ============================== 화면: 자막 스테이지 ============================== */
@@ -986,6 +1414,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   var EMPTY_HTML = '<b>자막이 여기에 떠요</b>위에서 유튜브를 열거나 자막을 넣어 보세요';
   function renderStage() {
     var cue = state.cues[state.active];
+    if (state.syncing && state.cues[state.syncIdx]) cue = state.cues[state.syncIdx];
     var showZh = state.mode === 'both' || state.mode === 'zh';
     var showKo = state.mode === 'both' || state.mode === 'ko';
 
@@ -995,6 +1424,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       stageEmpty.hidden = false;
       stageEmpty.innerHTML = '<b>자막을 껐어요</b>위 버튼에서 다시 켤 수 있어요';
       paintOverlay('', '');
+      renderChips(null, '');
       return;
     }
     if (!cue) {
@@ -1003,6 +1433,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       stageEmpty.hidden = false;
       stageEmpty.innerHTML = state.cues.length ? '<span style="opacity:.55">· · ·</span>' : EMPTY_HTML;
       paintOverlay('', '');
+      renderChips(null, '');
       return;
     }
     stageEmpty.hidden = true;
@@ -1013,6 +1444,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     stageKo.textContent = koText;
     stageKo.style.display = koText ? '' : 'none';
     paintOverlay(zhHtml, koText);
+    renderChips(cue, showZh ? (cue.zh || '') : '');
   }
 
   // 영상 위 오버레이에도 아래 자막 박스와 똑같은 내용을 그린다
@@ -1059,6 +1491,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       listEmpty.hidden = false;
       listMeta.textContent = '자막 없음';
       applyFilter();
+      renderSyncBar();
       return;
     }
     listEmpty.hidden = true;
@@ -1067,13 +1500,13 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       var c = cues[i];
       var fav = isFav(c);
       var row = document.createElement('div');
-      row.className = 'row';
+      row.className = 'row' + (c.unsynced ? ' untimed' : '');
       row.dataset.i = String(i);
       row.setAttribute('role', 'button');
       row.setAttribute('tabindex', '0');
       var t = document.createElement('span');
       t.className = 't';
-      t.textContent = fmtClock(c.start);
+      t.textContent = c.unsynced ? '—' : fmtClock(c.start);
       var txt = document.createElement('span');
       txt.className = 'txt';
       var zh = document.createElement('span');
@@ -1111,6 +1544,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     state.active = -1;
     observeRows();
     applyFilter();
+    renderSyncBar();
   }
 
   /* ---- 즐겨찾기 (localStorage) ---- */
@@ -1260,6 +1694,17 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   function highlight() {
     var prev = listEl.querySelector('.row.on');
     if (prev) prev.classList.remove('on');
+    var prevS = listEl.querySelector('.row.sync-on');
+    if (prevS) prevS.classList.remove('sync-on');
+    if (state.syncing) {
+      var srow = listEl.children[state.syncIdx];
+      if (srow) {
+        srow.classList.add('sync-on');
+        if (srow.dataset.painted !== '1') paintRow(srow);
+        var st = srow.offsetTop - listEl.clientHeight / 2 + srow.offsetHeight / 2;
+        listEl.scrollTo({ top: Math.max(0, st), behavior: 'smooth' });
+      }
+    }
     if (state.active < 0) return;
     var row = listEl.children[state.active];
     if (!row) return;
@@ -1348,6 +1793,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     if (isNew && !opts.startAt) state.lastTime = 0;
     if (opts.startAt && isFinite(opts.startAt)) state.lastTime = opts.startAt;
     paintPlay();
+    if (titleAuto) autoTitle(id);
 
     loadYtApi().then(function (ok) {
       if (!ok) {
@@ -1583,9 +2029,9 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     if (label !== lastClock) { clockEl.textContent = label; lastClock = label; }
 
     var te = t - state.offset;
-    var idx = findCue(te);
+    var idx = state.syncing ? -1 : findCue(te);
     setActive(idx);
-    if (state.loop && idx >= 0 && isPlaying()) {
+    if (state.loop && !state.syncing && idx >= 0 && isPlaying()) {
       var c = state.cues[idx];
       if (te > c.end - 0.03) seekTo(c.start + state.offset + 0.02);
     }
@@ -1605,6 +2051,10 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   function setCues(cues, meta) {
     state.cues = cues;
     state.active = -1;
+    var anyUnsynced = false;
+    for (var i = 0; i < cues.length; i++) if (cues[i] && cues[i].unsynced) anyUnsynced = true;
+    state.unsynced = anyUnsynced;
+    if (!anyUnsynced) { state.syncing = false; state.syncIdx = 0; }
     renderList();
     renderStage();
     highlight();
@@ -1615,14 +2065,288 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
   function applyPastedText(text) {
     var cues = parseLoose(text);
-    if (!cues.length) {
-      toast('시간이 붙은 줄을 찾지 못했어요. "00:12 대사" 형식으로 넣어 주세요.');
-      return false;
+    if (cues.length) {
+      setCues(finalizeCues(cues));
+      resetSubBank();
+      toast(state.cues.length + '개 대사로 자막을 만들었어요');
+      return true;
     }
-    setCues(finalizeCues(cues));
-    resetSubBank();
-    toast(state.cues.length + '개 대사로 자막을 만들었어요');
-    return true;
+    var parsed = parseLyrics(text);
+    var lyr = parsed.cues || [], words = parsed.words || [];
+    if (lyr.length || words.length) {
+      if (words.length) addVocab(words);
+      if (lyr.length) {
+        loadLyrics(lyr);
+        resetSubBank();
+        if (words.length) {
+          toast('가사 ' + lyr.length + '줄과 단어 ' + words.length + '개를 함께 불러왔어요');
+        }
+      } else {
+        currentTab = 'vocab';
+        paintTab();
+        toast('단어 ' + words.length + '개를 단어장에 담았어요');
+      }
+      return true;
+    }
+    toast('대사나 가사를 찾지 못했어요. 한 줄에 하나씩 넣어 주세요.');
+    return false;
+  }
+
+  /* ============================== 시간 없는 가사 · 톡톡 싱크 ============================== */
+  var syncBar = $('#syncBar'), syncProg = $('#syncProg'), syncNowEl = $('#syncNow');
+  var syncHint = $('#syncHint'), syncTapBtn = $('#syncTap');
+  var syncClock = { start: null };
+
+  // 시간 표시가 없는 가사/번역 + 공부 노트(• 가사 · ◦ 병음/해석 · ▪ 단어)를 한 번에 나눈다
+  var BULLET_CH = /^[\-–—*•·◦▪■□▶►▷◆◇➤✓✔→\u25A0-\u25FF]+\s*/;
+  var HEAD_EMOJI = /^[\u2190-\u27BF\u2B00-\u2BFF\uD800-\uDBFF]/;   // ✨ 🎵 📥 같은 머리표
+
+  function isNoteHeader(t) {
+    if (!t) return true;
+    if (HEAD_EMOJI.test(t)) return true;
+    if (/^#{1,6}\s/.test(t)) return true;
+    if (/^[-=_*~]{3,}$/.test(t)) return true;
+    if (/^(key\s*themes?|themes?|keywords?)\b/i.test(t)) return true;
+    if (/^\[.*\]$/.test(t)) return true;
+    if (/^(도입부|도입|후렴|refrain|chorus|verse|bridge|outro|intro)\s*[:：]?$/i.test(t)) return true;
+    return false;
+  }
+
+  // "▪ 如果 (rúguǒ): 만약 ~라면" → { w, py, ko }
+  function parseWordNote(body) {
+    var t = String(body)
+      .replace(/^단어\s*노트?\s*[:：]\s*/, '')
+      .replace(/^단어\s*[:：]\s*/, '')
+      .trim();
+    var m = t.match(/^(.+?)\s*[（(]\s*([^()（）]+?)\s*[)）]\s*[:：\-–—]\s*(.*)$/);
+    if (m) return { w: m[1].trim(), py: m[2].trim(), ko: m[3].trim() };
+    m = t.match(/^([^\s:：,，、]+)\s*[:：]\s*(.+)$/);
+    if (m) return { w: m[1].trim(), py: '', ko: m[2].trim() };
+    m = t.match(/^(.+?)\s*[（(]\s*([^()（）]+?)\s*[)）]\s*$/);
+    if (m) return { w: m[1].trim(), py: m[2].trim(), ko: '' };
+    return null;
+  }
+
+  function parseLyrics(raw) {
+    var text = String(raw).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    var lines = text.split('\n');
+    var out = [], words = [], cur = null;
+    for (var i = 0; i < lines.length; i++) {
+      var line = String(lines[i] || '');
+      if (!line.trim()) continue;
+      var bullet = (line.trim().match(BULLET_CH) || [''])[0];
+      var body = cleanLine(line.trim().replace(BULLET_CH, ''));
+      if (!body) continue;
+      if (isNoteHeader(body)) continue;
+
+      // ◦ 병음: Rúguǒ ...
+      var mPy = body.match(/^(?:병음|拼音|pinyin)\s*[:：]\s*(.+)$/i);
+      if (mPy) {
+        if (cur) cur.py = mPy[1].split(/\s+/).filter(Boolean);
+        continue;
+      }
+      // ◦ 해석: 만약 ...
+      var mKo = body.match(/^(?:해석|번역|뜻|meaning)\s*[:：]\s*(.+)$/i);
+      if (mKo) {
+        if (cur && !cur.ko) { cur.ko = mKo[1]; cur = null; }
+        else { out.push({ zh: '', ko: mKo[1], py: null }); cur = null; }
+        continue;
+      }
+      // 한 줄에 "중국어 | 한국어"
+      if (/[|｜]/.test(body)) {
+        var cls = classify(body);
+        if (cls.zh || cls.ko) { out.push({ zh: cls.zh, ko: cls.ko, py: cls.py }); cur = null; continue; }
+      }
+      // ▪ 단어 (병음): 뜻 · - 단어 (병음): 뜻 · ◦ 단어 노트: ...
+      var looksWord = /^단어\s*노트?\s*[:：]/.test(body) ||
+        /[▪■□]/.test(bullet) ||
+        /^[^\s:：()（）]{1,10}\s*[（(][^()（）]+[)）]\s*[:：\-–—]/.test(body);
+      if (looksWord) {
+        var w = parseWordNote(body);
+        if (w && w.w) { words.push(w); continue; }
+      }
+      // 한 줄에 중국어 + 한국어
+      if (CJK.test(body) && HANGUL.test(body)) {
+        var cls2 = classify(body);
+        if (cls2.zh || cls2.ko) { out.push({ zh: cls2.zh, ko: cls2.ko, py: cls2.py }); cur = null; }
+        continue;
+      }
+      if (CJK.test(body)) {
+        var cue = { zh: body, ko: '', py: null };
+        out.push(cue);
+        cur = cue;   // 바로 다음 한국어 줄을 이 대사의 번역으로
+        continue;
+      }
+      if (HANGUL.test(body)) {
+        if (cur && !cur.ko) { cur.ko = body; cur = null; }
+        else { out.push({ zh: '', ko: body, py: null }); cur = null; }
+        continue;
+      }
+      // 병음만 있는 줄은 앞 중국어 줄의 병음으로
+      if (cur && !cur.py && looksLikePinyin(body)) {
+        cur.py = body.split(/\s+/).filter(Boolean);
+      }
+    }
+    return { cues: out, words: words };
+  }
+
+  function loadLyrics(list) {
+    state.cues = list.map(function (c) {
+      return { start: 0, end: 0, zh: c.zh || '', ko: c.ko || '', py: c.py || null, unsynced: true };
+    });
+    state.unsynced = true;
+    state.syncing = true;
+    state.syncIdx = 0;
+    state.active = -1;
+    syncClock.start = null;
+    renderList();
+    renderStage();
+    highlight();
+    persistNow();
+    toast('가사 ' + state.cues.length + '줄을 넣었어요 · 「다음 줄 찍기」로 싱크를 찍어 보세요');
+  }
+
+  function renderSyncBar() {
+    if (!syncBar) return;
+    var show = state.syncing || state.unsynced;
+    syncBar.hidden = !show;
+    if (!show) return;
+    var total = state.cues.length;
+    var done = Math.max(0, Math.min(state.syncIdx, total));
+    syncProg.textContent = done + ' / ' + total;
+    var c = state.cues[state.syncIdx];
+    if (total && c) {
+      syncNowEl.classList.remove('done');
+      syncNowEl.innerHTML = '<span class="k">' + (done + 1) + '번째 줄</span>' + esc(c.zh || c.ko || '');
+    } else if (total) {
+      syncNowEl.classList.add('done');
+      syncNowEl.innerHTML = '<span class="k">다 찍었어요</span>「끝내기」를 누르면 저장하고 재생에 맞춰 떠요';
+    } else {
+      syncNowEl.classList.remove('done');
+      syncNowEl.innerHTML = '<span class="k">가사 없음</span>먼저 자막·가사를 넣어 주세요';
+    }
+    syncTapBtn.textContent = (total && !c) ? '끝내기' : '다음 줄 찍기';
+    var t = getTime();
+    syncHint.textContent = t == null
+      ? '영상 없이도 돼요 · 첫 찍기부터 시간을 재요'
+      : '지금 ' + fmtClock(t) + ' · 노래를 틀고 한 줄씩 톡톡';
+  }
+
+  function syncTime() {
+    var t = getTime();
+    var live = state.src === 'yt' || state.src === 'local' || (state.src === 'demo' && demo.playing);
+    if (live && t != null && isFinite(t)) return t;
+    if (syncClock.start == null) syncClock.start = performance.now();
+    return (performance.now() - syncClock.start) / 1000;
+  }
+
+  function recomputeEnds() {
+    var cues = state.cues;
+    for (var i = 0; i < cues.length; i++) {
+      var c = cues[i], n = cues[i + 1];
+      if (c.unsynced) { c.end = 0; continue; }
+      if (n && !n.unsynced && n.start > c.start + 0.12) c.end = n.start;
+      else if (!c.end || !isFinite(c.end) || c.end <= c.start + 0.12) c.end = c.start + 3.2;
+    }
+  }
+
+  function updateRowTime(i) {
+    var row = listEl.children[i], c = state.cues[i];
+    if (!row || !c) return;
+    if (row.children[0]) row.children[0].textContent = c.unsynced ? '—' : fmtClock(c.start);
+    row.classList.toggle('untimed', !!c.unsynced);
+  }
+
+  function startSync(from) {
+    if (!state.cues.length) { toast('먼저 자막이나 가사를 넣어 주세요'); openSetup(true); return; }
+    state.syncing = true;
+    var start = from;
+    if (start == null || start < 0) {
+      start = -1;
+      for (var i = 0; i < state.cues.length; i++) if (state.cues[i].unsynced) { start = i; break; }
+      if (start < 0) start = 0;
+    }
+    state.syncIdx = Math.max(0, Math.min(start, state.cues.length));
+    state.unsynced = state.cues.some(function (c) { return !!c.unsynced; });
+    syncClock.start = null;
+    renderSyncBar();
+    renderStage();
+    highlight();
+    persist();
+    toast('⏱️ 싱크 찍기 모드 · 노래를 틀고 한 줄씩 눌러 주세요');
+  }
+
+  function syncTap() {
+    if (!state.cues.length) { toast('먼저 자막이나 가사를 넣어 주세요'); openSetup(true); return; }
+    if (!state.syncing) startSync(-1);
+    if (state.syncIdx >= state.cues.length) { finishSync(); return; }
+    var c = state.cues[state.syncIdx];
+    var t = syncTime();
+    if (state.syncIdx > 0) {
+      var prev = state.cues[state.syncIdx - 1];
+      if (!prev.unsynced && t < prev.start + 0.25) t = prev.start + 0.25;
+    }
+    c.start = Math.max(0, Math.round(t * 100) / 100);
+    c.end = null;
+    delete c.unsynced;
+    state.syncIdx++;
+    state.active = -1;
+    recomputeEnds();
+    persistNow();
+    updateRowTime(state.syncIdx - 1);
+    renderSyncBar();
+    highlight();
+    renderStage();
+    if (state.syncIdx >= state.cues.length) toast('마지막 줄까지 찍었어요 · 「끝내기」를 누르면 저장해요');
+  }
+
+  function undoSync() {
+    if (!state.syncing) { toast('싱크 찍기 중에만 되돌릴 수 있어요'); return; }
+    if (state.syncIdx <= 0) { toast('되돌릴 줄이 없어요'); return; }
+    state.syncIdx--;
+    var c = state.cues[state.syncIdx];
+    if (c) { c.start = 0; c.end = 0; c.unsynced = true; }
+    state.unsynced = true;
+    recomputeEnds();
+    persistNow();
+    renderSyncBar();
+    updateRowTime(state.syncIdx);
+    highlight();
+    renderStage();
+    toast('한 줄 되돌렸어요');
+  }
+
+  function finishSync() {
+    if (!state.cues.length) { toast('찍을 가사가 없어요'); return; }
+    var left = 0, lastEnd = 0;
+    for (var i = 0; i < state.cues.length; i++) {
+      var c = state.cues[i];
+      if (c.unsynced) left++;
+      else lastEnd = Math.max(lastEnd, c.end || 0, c.start);
+    }
+    if (left) {
+      for (var k = 0; k < state.cues.length; k++) {
+        var cm = state.cues[k];
+        if (!cm.unsynced) continue;
+        cm.start = lastEnd + 3.5;
+        cm.end = cm.start + 3.2;
+        lastEnd = cm.end;
+        delete cm.unsynced;
+      }
+    }
+    state.cues.sort(function (a, b) { return a.start - b.start; });
+    recomputeEnds();
+    state.syncing = false;
+    state.unsynced = false;
+    state.syncIdx = 0;
+    state.active = -1;
+    syncClock.start = null;
+    persistNow();
+    renderList();
+    renderStage();
+    renderSyncBar();
+    highlight();
+    toast(left ? ('싱크 완료 · 남은 ' + left + '줄은 잠정 시간으로 채웠어요') : '싱크를 다 찍었어요 · .srt로 저장할 수 있어요');
   }
 
   /* ---- 자막 파일 슬롯: 중국어 / 한국어 따로 올리고 시간 기준으로 합친다 ---- */
@@ -1761,6 +2485,11 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       ytId: state.ytId || '',
       ytUrl: state.ytUrl || $('#urlInput').value || '',
       lastTime: state.src === 'yt' || state.src === 'local' ? state.lastTime : 0,
+      vocab: state.vocab.slice(0, 2000),
+      title: state.title || '',
+      libId: state.libId || '',
+      unsynced: !!state.unsynced,
+      syncIdx: state.syncIdx || 0,
       savedAt: Date.now()
     };
   }
@@ -1791,9 +2520,27 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     var url = d.ytUrl || d.url || '';
     if (url) { $('#urlInput').value = url; $('#introUrlInput').value = url; $('#quickUrlInput').value = url; }
     if (Array.isArray(d.cues) && d.cues.length) {
-      state.cues = finalizeCues(d.cues.map(function (c) {
-        return { start: c.start, end: c.end, zh: c.zh || '', ko: c.ko || '', py: c.py || null, endGiven: true };
-      }));
+      if (d.unsynced) {
+        state.cues = d.cues.map(function (c) {
+          return { start: c.start || 0, end: c.end || 0, zh: c.zh || '', ko: c.ko || '', py: c.py || null, unsynced: !!c.unsynced };
+        });
+      } else {
+        state.cues = finalizeCues(d.cues.map(function (c) {
+          return { start: c.start, end: c.end, zh: c.zh || '', ko: c.ko || '', py: c.py || null, endGiven: true };
+        }));
+      }
+    }
+    if (Array.isArray(d.vocab)) {
+      state.vocab = d.vocab.filter(function (v) { return v && v.w; }).map(function (v) {
+        return { w: String(v.w), py: v.py || '', ko: v.ko || '' };
+      });
+    }
+    if (d.title) state.title = d.title;
+    if (d.libId) state.libId = d.libId;
+    if (d.unsynced) {
+      state.unsynced = true;
+      state.syncing = true;
+      state.syncIdx = Math.max(0, Math.min(d.syncIdx || 0, state.cues.length));
     }
     return d;
   }
@@ -2087,8 +2834,11 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     toast('지웠어요');
   });
 
-  $('#exportBtn').addEventListener('click', function () {
+  function exportSrt() {
     if (!state.cues.length) { toast('저장할 자막이 없어요'); return; }
+    var untimed = false;
+    for (var u = 0; u < state.cues.length; u++) if (state.cues[u].unsynced) untimed = true;
+    if (untimed) { toast('아직 시간이 없는 줄이 있어요. 「다음 줄 찍기」로 싱크를 먼저 찍어 주세요'); return; }
     var lines = [];
     state.cues.forEach(function (c, i) {
       var body = [];
@@ -2101,7 +2851,9 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     });
     var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'application/x-subrip;charset=utf-8' });
     var d = new Date();
-    var name = 'subtitle-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.srt';
+    var base = String(state.title || '').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 30);
+    if (!base) base = 'subtitle';
+    var name = base + '-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.srt';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -2109,6 +2861,295 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     toast('.srt 파일로 저장했어요');
+  }
+  $('#exportBtn').addEventListener('click', exportSrt);
+  $('#syncSrt').addEventListener('click', exportSrt);
+
+  /* ============================== 단어장 · 탭 · 싱크 · 보관함 UI ============================== */
+  var VOCAB_SAMPLE = ['苹果 | 사과', '喜欢 | xǐhuan | 좋아하다', '歌词 | gēcí | 가사', '城市 | chéngshì | 도시'].join('\n');
+  var LYRIC_SAMPLE = [
+    '没有你的城市 下起了雨',
+    '네가 없는 이 도시에는 비가 내려',
+    '我想起那年夏天的风',
+    '그 해 여름의 바람이 떠올라',
+    '时间走了 我还在原地',
+    '시간은 흘러도 나는 아직 제자리'
+  ].join('\n');
+
+  var tabLines = $('#tabLines'), tabVocab = $('#tabVocab');
+  var currentTab = 'lines';
+  var listTools = $('.list-tools');
+
+  function paintTab() {
+    var v = currentTab === 'vocab';
+    tabLines.classList.toggle('on', !v);
+    tabVocab.classList.toggle('on', v);
+    tabLines.setAttribute('aria-selected', v ? 'false' : 'true');
+    tabVocab.setAttribute('aria-selected', v ? 'true' : 'false');
+    vocabPane.hidden = !v;
+    if (listTools) listTools.hidden = v;
+    listEl.hidden = v;
+    searchMeta.hidden = v;
+    listNoMatch.hidden = v;
+    listEmpty.hidden = v || state.cues.length > 0;
+    if (v) renderVocab();
+    else applyFilter();
+  }
+  tabLines.addEventListener('click', function () { currentTab = 'lines'; paintTab(); });
+  tabVocab.addEventListener('click', function () { currentTab = 'vocab'; paintTab(); renderVocab(); });
+
+  function addQuickVocab() {
+    var el = $('#vocabQuick');
+    var entry = parseVocabLine(el.value);
+    if (!entry) { toast('"단어 | 뜻" 형식으로 넣어 주세요'); return; }
+    addVocab([entry]);
+    el.value = '';
+    toast('「' + entry.w + '」을(를) 단어장에 담았어요');
+  }
+  $('#vocabQuickAdd').addEventListener('click', addQuickVocab);
+  $('#vocabQuick').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addQuickVocab(); }
+  });
+
+  vocabList.addEventListener('click', function (e) {
+    var card = e.target.closest('.vcard');
+    if (!card) return;
+    var w = card.dataset.w;
+    var btn = e.target.closest('[data-act]');
+    if (btn && btn.dataset.act === 'del') { removeVocab(w); return; }
+    var v = findVocab(w);
+    if (!v) return;
+    if (btn && btn.dataset.act === 'copy') { copyText([v.w, v.py, v.ko].filter(Boolean).join('\n')); return; }
+    showWordTipAt(w, card);
+  });
+
+  $('#vocabApplyBtn').addEventListener('click', function () {
+    var raw = $('#vocabPaste').value;
+    if (!raw.trim()) { toast('붙여넣을 단어를 먼저 넣어 주세요'); return; }
+    var entries = raw.split('\n').map(parseVocabLine).filter(Boolean);
+    if (!entries.length) { toast('단어를 알아보지 못했어요. "단어 | 뜻" 형식으로 넣어 주세요'); return; }
+    var r = addVocab(entries);
+    $('#vocabPaste').value = '';
+    currentTab = 'vocab'; paintTab();
+    toast('단어 ' + r.added + '개를 담았어요' + (r.updated ? ' · ' + r.updated + '개는 다시 담았어요' : ''));
+  });
+  $('#vocabExampleBtn').addEventListener('click', function () {
+    $('#vocabPaste').value = VOCAB_SAMPLE;
+    toast('예시를 채웠어요. 「단어장에 담기」를 눌러 보세요');
+  });
+  $('#vocabClearBtn').addEventListener('click', function () {
+    if (!state.vocab.length) { toast('단어장이 이미 비어 있어요'); return; }
+    if (!confirm('단어장을 모두 지울까요?')) return;
+    state.vocab = [];
+    vocabVersion++;
+    renderVocab(); refreshVocabPaint(); persist();
+    toast('단어장을 비웠어요');
+  });
+
+  // 자막·대사·단어장 어디서든 단어를 누르면 뜻 풍선
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('.vw, .wchip') : null;
+    if (!el) { hideTip(); return; }
+    e.preventDefault();
+    e.stopPropagation();
+    showWordTipAt(el.dataset.w, el);
+  }, true);
+
+  syncTapBtn.addEventListener('click', syncTap);
+  $('#syncUndo').addEventListener('click', undoSync);
+  $('#syncDone').addEventListener('click', finishSync);
+  $('#syncChip').addEventListener('click', function () {
+    if (state.syncing) finishSync();
+    else startSync(-1);
+  });
+
+  /* ---- 곡 보관함 ---- */
+  var LIB_KEY = 'subtitle-sync-player.library.v1';
+  var libMask = $('#libMask'), libListEl = $('#libList'), libTitleInput = $('#libTitle');
+  var titleAuto = true;
+
+  function readLib() {
+    try {
+      var a = JSON.parse(localStorage.getItem(LIB_KEY) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function writeLib(arr) {
+    try { localStorage.setItem(LIB_KEY, JSON.stringify(arr)); return true; }
+    catch (e) { toast('저장 공간이 부족해요. 예전 곡을 지우고 다시 해 보세요'); return false; }
+  }
+
+  function defaultTitle() {
+    if (state.title) return state.title;
+    if (state.ytId) return '유튜브 · ' + state.ytId;
+    var fname = $('#videoName').textContent || '';
+    if (state.src === 'local' && fname && fname.indexOf('선택 안 됨') < 0) return fname.replace(/\.[^.]+$/, '');
+    for (var i = 0; i < state.cues.length; i++) {
+      if (state.cues[i].zh) return Array.from(state.cues[i].zh).slice(0, 16).join('');
+    }
+    return '새 곡';
+  }
+
+  function autoTitle(id) {
+    if (!state.title || /^유튜브 · /.test(state.title)) {
+      state.title = '유튜브 · ' + id;
+      libTitleInput.value = state.title;
+    }
+    fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.title || state.ytId !== id || !titleAuto) return;
+        state.title = String(j.title).slice(0, 80);
+        libTitleInput.value = state.title;
+        persist();
+      })['catch'](function () { /* 제목은 없어도 돼요 */ });
+  }
+
+  function renderLibrary() {
+    var arr = readLib().slice().sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+    if (!arr.length) {
+      libListEl.innerHTML = '<div class="lib-empty">아직 저장한 곡이 없어요.<br>위에 제목을 넣고 「지금 곡 저장」을 눌러 보세요.</div>';
+      return;
+    }
+    libListEl.innerHTML = arr.map(function (it) {
+      var d = new Date(it.savedAt || Date.now());
+      var meta = (it.cues ? it.cues.length : 0) + '줄 · 단어 ' + (it.vocab ? it.vocab.length : 0) + ' · ' + (d.getMonth() + 1) + '.' + d.getDate();
+      if (it.unsynced) meta += ' · 싱크 전';
+      var cur = it.id === state.libId ? ' cur' : '';
+      return '<div class="lib-item' + cur + '" data-id="' + esc(it.id) + '">' +
+        '<button class="lib-open" type="button" data-act="open">' +
+          '<b>' + esc(it.title || '제목 없음') + '</b>' +
+          '<span>' + esc(meta) + '</span>' +
+        '</button>' +
+        '<button class="lib-del" type="button" data-act="del" aria-label="보관함에서 지우기">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openLibrary() {
+    libTitleInput.value = state.title || defaultTitle();
+    renderLibrary();
+    libMask.hidden = false;
+    document.body.classList.add('sheet-open');
+  }
+  function closeLibrary() {
+    libMask.hidden = true;
+    document.body.classList.remove('sheet-open');
+  }
+
+  function saveToLibrary() {
+    var title = String(libTitleInput.value || '').trim() || defaultTitle();
+    var arr = readLib();
+    var item = {
+      id: state.libId || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+      title: title,
+      url: state.ytUrl || $('#urlInput').value || '',
+      ytId: state.ytId || '',
+      src: state.src,
+      cues: state.cues.map(function (c) { return { start: c.start, end: c.end, zh: c.zh, ko: c.ko, py: c.py, unsynced: !!c.unsynced }; }),
+      vocab: state.vocab.map(function (v) { return { w: v.w, py: v.py, ko: v.ko }; }),
+      unsynced: !!state.unsynced,
+      lastTime: state.lastTime || 0,
+      savedAt: Date.now()
+    };
+    var idx = -1;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === item.id) { idx = i; break; }
+    if (idx >= 0) arr[idx] = item; else arr.unshift(item);
+    if (!writeLib(arr)) return;
+    state.libId = item.id;
+    state.title = title;
+    titleAuto = false;
+    persist();
+    renderLibrary();
+    toast('「' + title + '」을(를) 보관함에 저장했어요');
+  }
+
+  function openLibraryItem(id) {
+    var arr = readLib(), it = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { it = arr[i]; break; }
+    if (!it) { toast('보관함에서 곡을 찾지 못했어요'); return; }
+    state.libId = it.id;
+    state.title = it.title || '';
+    titleAuto = false;
+    state.vocab = (it.vocab || []).filter(function (v) { return v && v.w; }).map(function (v) {
+      return { w: v.w, py: v.py || '', ko: v.ko || '' };
+    });
+    vocabVersion++;
+    fillVocabPinyin();
+    var cues = (it.cues || []).map(function (c) {
+      return { start: c.start || 0, end: c.end || 0, zh: c.zh || '', ko: c.ko || '', py: c.py || null, unsynced: !!c.unsynced };
+    });
+    state.unsynced = !!it.unsynced;
+    state.syncing = !!it.unsynced;
+    state.syncIdx = 0;
+    state.cues = state.unsynced ? cues : finalizeCues(cues.map(function (c) { c.endGiven = true; return c; }));
+    state.active = -1;
+    renderList();
+    renderVocab();
+    renderStage();
+    renderSyncBar();
+    highlight();
+
+    if (it.ytId) {
+      var url = it.url || ('https://youtu.be/' + it.ytId);
+      syncUrlInputs(url);
+      yt.wantId = null;
+      openYouTube(it.ytId, { autoplay: false, url: url, startAt: it.lastTime > 1 ? it.lastTime : 0 });
+    } else if (it.src === 'local') {
+      hideLayers();
+      state.src = 'none';
+      introLayer.hidden = false;
+      introNote.hidden = false;
+      introNote.textContent = '「' + (it.title || '이 곡') + '」은(는) 기기 안 영상 파일이라 다시 골라야 해요. 아래 「내 영상 파일」로 골라 주세요. 가사·단어장은 그대로 불러왔어요.';
+    } else {
+      hideLayers();
+      state.src = 'demo';
+      demoLayer.hidden = false;
+      demo.t = 0;
+      demo.playing = false;
+      demoPlayBtn.textContent = '▶ 재생';
+    }
+    persistNow();
+    closeLibrary();
+    $('#playerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('「' + (it.title || '곡') + '」을(를) 불러왔어요');
+  }
+
+  function deleteLibraryItem(id) {
+    var arr = readLib(), it = null, rest = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].id === id) it = arr[i]; else rest.push(arr[i]);
+    }
+    if (!it) return;
+    if (!confirm('「' + (it.title || '곡') + '」을(를) 보관함에서 지울까요?')) return;
+    writeLib(rest);
+    if (state.libId === id) state.libId = '';
+    renderLibrary();
+    persist();
+    toast('보관함에서 지웠어요');
+  }
+
+  $('#libBtn').addEventListener('click', openLibrary);
+  $('#libClose').addEventListener('click', closeLibrary);
+  $('#libSave').addEventListener('click', saveToLibrary);
+  libTitleInput.addEventListener('input', function () {
+    titleAuto = false;
+    state.title = libTitleInput.value;
+  });
+  libMask.addEventListener('click', function (e) {
+    if (e.target === libMask) closeLibrary();
+  });
+  libListEl.addEventListener('click', function (e) {
+    var item = e.target.closest('.lib-item');
+    if (!item) return;
+    var btn = e.target.closest('[data-act]');
+    if (btn && btn.dataset.act === 'del') { deleteLibraryItem(item.dataset.id); return; }
+    openLibraryItem(item.dataset.id);
+  });
+
+  $('#pasteLyricExampleBtn').addEventListener('click', function () {
+    $('#pasteInput').value = LYRIC_SAMPLE;
+    toast('가사 예시를 채웠어요. 「자막 적용」을 누르면 시간 없는 가사로 들어가요');
   });
 
   // 키보드 (PC)
@@ -2348,6 +3389,11 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     applyOverlay();
     paintBank();
     paintFs();
+    renderVocab();
+    paintTab();
+    renderSyncBar();
+    libTitleInput.value = state.title || '';
+    if (state.vocab.length) fillVocabPinyin();
     loopBtn.classList.toggle('on', state.loop);
     loopBtn.setAttribute('aria-pressed', state.loop ? 'true' : 'false');
     scrollBtn.classList.toggle('on', state.autoscroll);
