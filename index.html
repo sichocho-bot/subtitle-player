@@ -1788,6 +1788,10 @@ body.sheet-open{overflow:hidden}
 
     var isNew = state.ytId !== id;
     state.ytId = id;
+    if (isNew && !opts.fromLib) {
+      state.libId = '';
+      state.title = '';
+    }
     if (opts.url) state.ytUrl = opts.url;
     else if (isNew) state.ytUrl = '';
     if (isNew && !opts.startAt) state.lastTime = 0;
@@ -2048,9 +2052,16 @@ body.sheet-open{overflow:hidden}
   videoEl.addEventListener('seeked', tick);
 
   /* ============================== 자막 데이터 반영 ============================== */
+  // 새 곡(새 자막)을 열면 보관함의 다른 곡을 덮어쓰지 않도록 지금 곡 연결을 끊는다
+  function resetSongMeta() {
+    state.libId = '';
+    state.title = '';
+  }
+
   function setCues(cues, meta) {
     state.cues = cues;
     state.active = -1;
+    resetSongMeta();
     var anyUnsynced = false;
     for (var i = 0; i < cues.length; i++) if (cues[i] && cues[i].unsynced) anyUnsynced = true;
     state.unsynced = anyUnsynced;
@@ -2193,6 +2204,7 @@ body.sheet-open{overflow:hidden}
   }
 
   function loadLyrics(list) {
+    resetSongMeta();
     state.cues = list.map(function (c) {
       return { start: 0, end: 0, zh: c.zh || '', ko: c.ko || '', py: c.py || null, unsynced: true };
     });
@@ -2968,6 +2980,7 @@ body.sheet-open{overflow:hidden}
   /* ---- 곡 보관함 ---- */
   var LIB_KEY = 'subtitle-sync-player.library.v1';
   var libMask = $('#libMask'), libListEl = $('#libList'), libTitleInput = $('#libTitle');
+  var libSaveBtn = $('#libSave');
   var titleAuto = true;
 
   function readLib() {
@@ -3028,9 +3041,14 @@ body.sheet-open{overflow:hidden}
     }).join('');
   }
 
+  function paintLibSave() {
+    if (libSaveBtn) libSaveBtn.textContent = state.libId ? '이 곡에 저장' : '새 곡으로 저장';
+  }
+
   function openLibrary() {
     libTitleInput.value = state.title || defaultTitle();
     renderLibrary();
+    paintLibSave();
     libMask.hidden = false;
     document.body.classList.add('sheet-open');
   }
@@ -3063,6 +3081,7 @@ body.sheet-open{overflow:hidden}
     titleAuto = false;
     persist();
     renderLibrary();
+    paintLibSave();
     toast('「' + title + '」을(를) 보관함에 저장했어요');
   }
 
@@ -3073,6 +3092,7 @@ body.sheet-open{overflow:hidden}
     state.libId = it.id;
     state.title = it.title || '';
     titleAuto = false;
+    paintLibSave();
     state.vocab = (it.vocab || []).filter(function (v) { return v && v.w; }).map(function (v) {
       return { w: v.w, py: v.py || '', ko: v.ko || '' };
     });
@@ -3096,7 +3116,7 @@ body.sheet-open{overflow:hidden}
       var url = it.url || ('https://youtu.be/' + it.ytId);
       syncUrlInputs(url);
       yt.wantId = null;
-      openYouTube(it.ytId, { autoplay: false, url: url, startAt: it.lastTime > 1 ? it.lastTime : 0 });
+      openYouTube(it.ytId, { autoplay: false, url: url, startAt: it.lastTime > 1 ? it.lastTime : 0, fromLib: true });
     } else if (it.src === 'local') {
       hideLayers();
       state.src = 'none';
@@ -3127,6 +3147,7 @@ body.sheet-open{overflow:hidden}
     writeLib(rest);
     if (state.libId === id) state.libId = '';
     renderLibrary();
+    paintLibSave();
     persist();
     toast('보관함에서 지웠어요');
   }
