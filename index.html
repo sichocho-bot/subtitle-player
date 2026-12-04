@@ -296,6 +296,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   .seg button{padding:6px 7px;font-size:11.5px}
   .chip{padding:6px 9px;font-size:11.5px}
   .chip .ico{width:11px;height:11px}
+  .chip.has-ico .lbl{display:none}
 }
 
 @media (min-width:760px){
@@ -386,8 +387,8 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
         <button type="button" data-mode="off">끔</button>
       </div>
       <button class="chip" id="pinyinBtn" type="button" aria-pressed="false">병음</button>
-      <button class="chip has-ico" id="fsBtn" type="button" title="영상과 자막을 함께 전체화면">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>전체화면
+      <button class="chip has-ico" id="fsBtn" type="button" aria-label="전체화면" title="영상과 자막을 함께 전체화면">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="lbl">전체화면</span>
       </button>
       <button class="chip on" id="overlayBtn" type="button" aria-pressed="true" title="자막을 영상 위에 겹쳐 보기">오버레이</button>
       <div class="sync" aria-label="자막 싱크 조절">
