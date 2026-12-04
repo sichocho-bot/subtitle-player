@@ -898,14 +898,14 @@ main > section{scroll-margin-top:64px}
     demo.t = Math.min(demo.t, demoDur());
     demo.playing = true;
     demo.last = performance.now();
-    demoPlayBtn.textContent = '❚❚ 일시정지';
+    demoPlayBtn.textContent = '일시정지';
   }
 
   demoPlayBtn.onclick = function () {
     if (demo.playing) stopDemo();
     else {
       if (demo.t >= demoDur() - 0.1) demo.t = 0;
-      demo.playing = true; demo.last = performance.now(); demoPlayBtn.textContent = '❚❚ 일시정지';
+      demo.playing = true; demo.last = performance.now(); demoPlayBtn.textContent = '일시정지';
     }
   };
 
@@ -1389,7 +1389,7 @@ main > section{scroll-margin-top:64px}
     demo.t = 0;
     demo.playing = true;
     demo.last = performance.now();
-    demoPlayBtn.textContent = '❚❚ 일시정지';
+    demoPlayBtn.textContent = '일시정지';
   }
 
   init();
