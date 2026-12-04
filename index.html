@@ -563,7 +563,7 @@ body.sheet-open{overflow:hidden}
   .list-head{padding:9px 10px 5px}
   .list-head .clock2{font-size:10.5px}
   .list-tools{padding:0 8px 7px;gap:5px}
-  .toolbar{gap:5px;padding:7px 8px}
+  .toolbar{gap:5px;padding:7px 8px;flex-wrap:wrap;overflow:visible;row-gap:6px}
   .seg button{padding:6px 7px;font-size:11.5px}
   .chip{padding:6px 9px;font-size:11.5px;min-height:29px;display:inline-flex;align-items:center;justify-content:center}
   .chip .ico{width:14px;height:14px}
@@ -3211,10 +3211,11 @@ body.sheet-open{overflow:hidden}
     libPermListEl.innerHTML = PERM_SONGS.map(function (s) {
       var meta = (s.cues ? s.cues.length : 0) + '줄' + (s.vocab && s.vocab.length ? ' · 단어 ' + s.vocab.length : '');
       if (s.artist) meta += ' · ' + s.artist;
+      var sub = meta + (s.note ? ' · ' + s.note : '');
       var cur = (s.id && s.id === state.permId) ? ' cur' : '';
       return '<button class="lib-perm-item' + cur + '" type="button" data-perm="' + esc(s.id || '') + '">' +
         '<span class="ico2">🎵</span>' +
-        '<span class="txt"><b>' + esc(s.title || '제목 없음') + '</b><span>' + esc(s.note || '') + (s.note ? ' · ' : '') + esc(meta) + '</span></span>' +
+        '<span class="txt"><b>' + esc(s.title || '제목 없음') + '</b><span>' + esc(sub) + '</span></span>' +
         '<span class="go">▶</span>' +
       '</button>';
     }).join('');
