@@ -121,6 +121,7 @@ video.layer{object-fit:contain;background:#000}
 .stage ruby rt{font-size:.5em;color:var(--blue);font-weight:600;letter-spacing:0;line-height:1}
 /* 긴 병음(shì·zhǎng)이 이웃 글자와 겹치지 않게 */
 .stage .zh ruby,.row .zh ruby,.ov-zh ruby{margin:0 2px}
+.stage .zh .ph,.row .zh .ph,.ov-zh .ph{white-space:nowrap}
 .stage .zh ruby rt,.row .zh ruby rt,.ov-zh ruby rt{padding:0 .5px}
 .stage .clock{
   position:absolute; right:10px; top:7px; font-size:10.5px; color:#a3abb9;
@@ -1205,12 +1206,21 @@ body.sheet-open{overflow:hidden}
     var hits = useHl ? vocabHits(text) : [];
     var h = 0;
     var html = '';
+    var open = false;
     for (var c = 0; c < chars.length; c++) {
+      // 띄어쓰기 단위로 묶어서, 좁은 화면에서도 ‘我的眼中’ 같은 말이 중간에 끊기지 않게 한다
+      if (/\s/.test(chars[c])) {
+        if (open) { html += '</span>'; open = false; }
+        html += ' ';
+        continue;
+      }
+      if (!open) { html += '<span class="ph">'; open = true; }
       if (h < hits.length && hits[h].s === c) {
         var hit = hits[h++];
         var inner = '';
         for (var q = 0; q < hit.len; q++) {
           var wc = chars[c + q], wp = pin[c + q];
+          if (/\s/.test(wc)) continue;
           inner += (CJK.test(wc) && wp) ? '<ruby>' + esc(wc) + '<rt>' + esc(wp) + '</rt></ruby>' : esc(wc);
         }
         html += '<span class="vw" data-w="' + esc(hit.entry.w) + '">' + inner + '</span>';
@@ -1220,6 +1230,7 @@ body.sheet-open{overflow:hidden}
       var ch = chars[c], p = pin[c];
       html += (CJK.test(ch) && p) ? '<ruby>' + esc(ch) + '<rt>' + esc(p) + '</rt></ruby>' : esc(ch);
     }
+    if (open) html += '</span>';
 
     if (pinyinCache.size > 2500) pinyinCache.clear();
     // 병음 라이브러리가 아직 안 왔을 때 만든 결과는 캐시하지 않는다(나중에 다시 그린다)
