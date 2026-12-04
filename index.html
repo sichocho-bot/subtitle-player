@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f7f9">
 <title>자막 싱크 플레이어 · 유튜브·내 영상에 중국어/한국어 자막</title>
 <meta name="description" content="유튜브 링크나 휴대폰 속 영상에 중국어·한국어 자막을 시간에 맞춰 띄우는 웹 플레이어. 병음(성조) 자동 표시, 재생·일시정지 버튼, 자막 켜고 끄기, 대사 목록 이동, 구간 반복.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d12'/%3E%3Crect x='16' y='30' width='68' height='16' rx='6' fill='%23ff7aa8'/%3E%3Crect x='26' y='54' width='48' height='14' rx='6' fill='%237cc4ff'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#0b0d12; --card:#151821; --card2:#1c202b; --line:#272c38;
-  --tx:#eef1f6; --tx2:#9aa3b2; --tx3:#6d7787;
-  --accent:#ff7aa8; --accent-soft:rgba(255,122,168,.15);
-  --blue:#7cc4ff; --ok:#5ee0a0;
+  --bg:#f6f7f9; --card:#ffffff; --card2:#f1f4f9; --line:#e3e7ee;
+  --tx:#1b1f27; --tx2:#5e6878; --tx3:#8a93a3;
+  --accent:#e84c88; --accent2:#ff7aa8; --accent-soft:rgba(232,76,136,.09);
+  --blue:#1d6fd6; --ok:#0e9c68;
+  --inset:#f8f9fc; --inset-line:#e6eaf1;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -32,9 +34,9 @@ button{font:inherit;color:inherit}
   position:sticky; top:0; z-index:30;
   display:flex; align-items:center; gap:8px;
   padding:10px 12px;
-  background:rgba(11,13,18,.9);
-  backdrop-filter:saturate(140%) blur(10px);
-  -webkit-backdrop-filter:saturate(140%) blur(10px);
+  background:rgba(255,255,255,.9);
+  backdrop-filter:saturate(160%) blur(12px);
+  -webkit-backdrop-filter:saturate(160%) blur(12px);
   border-bottom:1px solid var(--line);
 }
 .logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;letter-spacing:-.2px;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
@@ -51,10 +53,10 @@ button{font:inherit;color:inherit}
 .btn.ghost{background:transparent}
 .btn.sm{padding:7px 11px;font-size:12.5px}
 .btn.xs{padding:5px 9px;font-size:11.5px;border-radius:9px}
-.btn.primary{background:linear-gradient(180deg,#ff8fb6,#f4669a);border-color:transparent;color:#2a0713}
+.btn.primary{background:linear-gradient(180deg,#ff7aa8,#e84c88);border-color:transparent;color:#fff}
 
 main{max-width:860px;margin:0 auto;padding:10px 10px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 2px rgba(17,24,39,.03)}
 
 /* ---------- player ---------- */
 .player-wrap{
@@ -68,55 +70,62 @@ video.layer{object-fit:contain;background:#000}
 .intro{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
   padding:14px; text-align:center;
-  background:radial-gradient(120% 100% at 50% 0%, #1b2030 0%, #0d1017 70%);
+  background:radial-gradient(120% 100% at 50% 0%, #eef3fb 0%, #f9fafc 72%);
 }
-.intro h2{margin:0;font-size:14px;font-weight:700;color:#dfe6f3}
+.intro h2{margin:0;font-size:14px;font-weight:800;color:#232a36}
 .intro p{margin:0;font-size:11.5px;color:var(--tx3);line-height:1.45}
 .intro .picks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:2px}
-.intro .picks .btn{font-size:12px;padding:7px 10px}
-.intro .note{margin:0;font-size:11px;color:#ffb9cf;line-height:1.45;max-width:330px}
+.intro .picks .btn{font-size:12px;padding:7px 10px;background:#fff}
+.intro .note{margin:0;font-size:11px;color:#b52c5e;line-height:1.45;max-width:330px}
+.intro-url{display:flex;gap:6px;width:100%;max-width:360px;margin-top:4px}
+.intro-url input{
+  flex:1;min-width:0;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--line);background:#fff;color:var(--tx);font-size:14px;font-family:inherit;
+}
+.intro-url input:focus{outline:none;border-color:rgba(232,76,136,.55);box-shadow:0 0 0 3px rgba(232,76,136,.1)}
 
 .demo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  background:radial-gradient(120% 100% at 50% 20%, #221a2a 0%, #0d1017 72%);text-align:center;padding:12px}
-.demo .tag{font-size:10.5px;letter-spacing:.14em;color:#c08fb0;text-transform:uppercase}
-.demo .ttl{font-size:13.5px;font-weight:700;color:#f0e6ee}
+  background:radial-gradient(120% 100% at 50% 20%, #fdf1f6 0%, #f9fafc 74%);text-align:center;padding:12px}
+.demo .tag{font-size:10.5px;letter-spacing:.14em;color:#b0567e;text-transform:uppercase;font-weight:700}
+.demo .ttl{font-size:13.5px;font-weight:800;color:#232a36}
 .demo .sub{font-size:11.5px;color:var(--tx3);line-height:1.4;max-width:340px}
-.demo .play{margin-top:4px;border:1px solid rgba(255,122,168,.5);background:var(--accent-soft);color:#ffd5e4;
-  border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer}
-.demo .bar-demo{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#ff7aa8,#7cc4ff)}
+.demo .play{margin-top:4px;border:1px solid rgba(232,76,136,.4);background:#ffeef5;color:#b52c5e;
+  border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:800;cursor:pointer}
+.demo .bar-demo{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#ff7aa8,#5aa9ff)}
 
 .msg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  background:rgba(8,10,14,.94);padding:18px;text-align:center}
-.msg p{margin:0;font-size:12.5px;line-height:1.5;color:#d9e0ec;max-width:360px}
+  background:rgba(255,255,255,.97);padding:18px;text-align:center}
+.msg p{margin:0;font-size:12.5px;line-height:1.5;color:#3b4353;max-width:360px}
 .msg .btn{font-size:12px;padding:7px 12px}
 
 /* ---------- subtitle stage ---------- */
 .stage{
   position:relative;
   border-top:1px solid var(--line);
-  background:linear-gradient(180deg,#141824 0%,#101420 100%);
+  background:linear-gradient(180deg,#fbfcfe 0%,#f3f6fa 100%);
   min-height:clamp(92px,23vw,124px);
   display:flex; align-items:center; justify-content:center;
   padding:12px 16px 15px; text-align:center;
+  touch-action:pan-y; user-select:none; -webkit-user-select:none;
 }
 .stage-inner{width:100%}
 .stage .zh{
   font-size:clamp(19px,5.1vw,27px); line-height:2.1; font-weight:650;
-  color:#ffffff; letter-spacing:.2px; word-break:normal;
+  color:#161b24; letter-spacing:.2px; word-break:normal;
 }
 .stage .ko{
-  font-size:clamp(13.5px,3.7vw,17px); line-height:1.55; color:#b9c2d2;
+  font-size:clamp(13.5px,3.7vw,17px); line-height:1.55; color:var(--tx2);
   margin-top:4px; font-weight:500;
 }
 .stage ruby{ruby-position:over}
-.stage ruby rt{font-size:.5em;color:#8fd0ff;font-weight:600;letter-spacing:0;line-height:1}
+.stage ruby rt{font-size:.5em;color:var(--blue);font-weight:600;letter-spacing:0;line-height:1}
 .stage .clock{
-  position:absolute; right:10px; top:7px; font-size:10.5px; color:#5f6878;
+  position:absolute; right:10px; top:7px; font-size:10.5px; color:#a3abb9;
   font-variant-numeric:tabular-nums;
 }
 main > section{scroll-margin-top:64px}
-.stage-empty{color:#4b5464;font-size:12.5px;line-height:1.5}
-.stage-empty b{display:block;font-size:13px;color:#68717f;margin-bottom:2px;font-weight:600}
+.stage-empty{color:#a9b1bf;font-size:12.5px;line-height:1.5}
+.stage-empty b{display:block;font-size:13px;color:#7c8698;margin-bottom:2px;font-weight:700}
 
 /* ---------- toolbar ---------- */
 .toolbar{
@@ -131,13 +140,14 @@ main > section{scroll-margin-top:64px}
   padding:6px 9px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;
   -webkit-tap-highlight-color:transparent;
 }
-.seg button.on{background:var(--accent-soft);color:#ffd0e0;box-shadow:inset 0 0 0 1px rgba(255,122,168,.45)}
+.seg button.on{background:var(--accent-soft);color:#c2275f;box-shadow:inset 0 0 0 1px rgba(232,76,136,.35)}
 .chip{
   flex:0 0 auto; border:1px solid var(--line); background:var(--card2); color:var(--tx2);
   border-radius:999px; padding:7px 11px; font-size:12px; font-weight:600; cursor:pointer;
   white-space:nowrap; -webkit-tap-highlight-color:transparent;
 }
-.chip.on{background:rgba(124,196,255,.14);color:#cfe8ff;border-color:rgba(124,196,255,.5)}
+.chip.on{background:rgba(29,111,214,.1);color:#1a5fae;border-color:rgba(29,111,214,.38)}
+.chip.seek{font-variant-numeric:tabular-nums;letter-spacing:-.2px;padding:7px 10px}
 .sync{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:999px;flex:0 0 auto}
 .sync button{border:0;background:transparent;color:var(--tx2);padding:7px 8px;font-size:12px;font-weight:700;cursor:pointer}
 .sync .mid{color:var(--tx);font-variant-numeric:tabular-nums;min-width:44px;text-align:center;font-weight:700}
@@ -146,20 +156,50 @@ main > section{scroll-margin-top:64px}
 .chip .ico{width:12px;height:12px;flex:0 0 auto}
 .chip.play{
   min-width:42px; padding:6px 10px; text-align:center; font-size:13px; letter-spacing:.5px;
-  background:linear-gradient(180deg,#ff8fb6,#f4669a); border-color:transparent; color:#2a0713; font-weight:800;
+  background:linear-gradient(180deg,#ff7aa8,#e84c88); border-color:transparent; color:#fff; font-weight:800;
 }
-.chip.play.playing{background:linear-gradient(180deg,#ffd0e0,#ffaecb)}
+.chip.play.playing{background:linear-gradient(180deg,#ffd0e0,#ffaecb);color:#8c1440}
 
-/* ---------- 자막 오버레이 (영상 위) ---------- */
+/* ---------- 좌우 밀어서 이동 바 ---------- */
+.swipebar{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  height:34px; padding:0 10px;
+  background:linear-gradient(180deg,#fbfcfe,#f2f5f9);
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  color:#98a1b0; font-size:11.5px; font-weight:700;
+  cursor:grab; touch-action:pan-y;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+}
+.swipebar .ar{color:#c2c9d4;font-size:12px;line-height:1}
+.swipebar .val{min-width:96px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.1px}
+.swipebar.dragging{background:linear-gradient(180deg,#fff2f7,#ffe9f2);color:#c2275f;border-color:#f6cadd;cursor:grabbing}
+.swipebar.dragging .ar{color:#e84c88}
+.swipebar.dragging .val{color:#c2275f;font-weight:800}
+
+/* ---------- 이동량 배지 ---------- */
+.seek-badge{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.94);
+  z-index:24; pointer-events:none; padding:8px 16px; border-radius:999px;
+  background:rgba(15,18,24,.8); color:#fff; font-size:17px; font-weight:800;
+  font-variant-numeric:tabular-nums; letter-spacing:.02em;
+  opacity:0; transition:opacity .12s, transform .12s;
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+.seek-badge.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ---------- 자막 오버레이 (영상 위 · 어두운 박스 유지) ---------- */
 .player-wrap{container-type:inline-size}
 .sub-overlay{
   position:absolute; left:0; right:0; bottom:7%;
   display:flex; justify-content:center;
   padding:0 5%; pointer-events:none; z-index:15;
 }
+.player-card.local-src .sub-overlay{pointer-events:auto;touch-action:pan-y}
+.player-card.local-src video.layer{touch-action:pan-y}
 .ov-box{
-  max-width:100%; padding:4px 10px; border-radius:9px;
-  background:rgba(0,0,0,.62);
+  max-width:100%; padding:6px 12px; border-radius:10px;
+  background:rgba(15,18,24,.72);
   -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
   text-align:center;
 }
@@ -182,14 +222,26 @@ main > section{scroll-margin-top:64px}
 .player-card.overlay-on .stage{display:none}
 .player-card:not(.overlay-on) .sub-overlay{display:none}
 
+/* 세로 전체화면: 자막을 화면 맨 아래가 아니라 16:9 영상 바로 아래에 붙인다 */
+@media (orientation: portrait){
+  .player-card.is-fs .sub-overlay{
+    bottom:max(16%, calc((100vh - 56.25vw) / 2 + 10px));
+  }
+  @supports (height:100dvh){
+    .player-card.is-fs .sub-overlay{
+      bottom:max(16%, calc((100dvh - 56.25vw) / 2 + 10px));
+    }
+  }
+}
+
 /* ---------- 전체화면 ---------- */
 .fs-corner{
   position:absolute; top:8px; right:8px; z-index:22;
   width:34px; height:34px; border-radius:10px; padding:0;
-  border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.22); background:rgba(15,18,24,.45);
   color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;
   -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
-  -webkit-tap-highlight-color:transparent; opacity:.8;
+  -webkit-tap-highlight-color:transparent; opacity:.85;
 }
 .fs-corner svg{width:15px;height:15px}
 .fs-corner:active{transform:scale(.94)}
@@ -197,8 +249,8 @@ main > section{scroll-margin-top:64px}
 .fs-bar{
   position:absolute; top:calc(8px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
   z-index:26; display:flex; align-items:center; gap:4px;
-  max-width:min(96%,660px); padding:4px 5px; border-radius:999px;
-  background:rgba(8,10,14,.72); border:1px solid rgba(255,255,255,.12);
+  max-width:min(96%,680px); padding:4px 5px; border-radius:999px;
+  background:rgba(15,18,24,.72); border:1px solid rgba(255,255,255,.12);
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
   overflow-x:auto; scrollbar-width:none;
   transition:opacity .25s;
@@ -222,44 +274,93 @@ main > section{scroll-margin-top:64px}
 }
 body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
+/* 전체화면 하단 손가락 밀기 손잡이 */
+.fs-swipe{
+  position:absolute; left:50%; bottom:calc(8px + var(--safe-b)); transform:translateX(-50%);
+  z-index:24; display:flex; align-items:center; gap:6px;
+  padding:5px 12px; border-radius:999px;
+  background:rgba(15,18,24,.4); border:1px solid rgba(255,255,255,.16);
+  color:rgba(255,255,255,.85); font-size:11px; font-weight:700; white-space:nowrap;
+  touch-action:pan-y; user-select:none; -webkit-user-select:none;
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  opacity:.6;
+}
+.fs-swipe .ar{opacity:.75}
+.fs-swipe.dragging{opacity:1;background:rgba(232,76,136,.6);border-color:rgba(255,255,255,.4);color:#fff}
+
 /* ---------- 자막 파일 슬롯 ---------- */
 .subpicks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.subpicks .btn{width:100%;padding:11px 8px;font-size:13px;text-align:center}
+.subpicks .btn{width:100%;padding:11px 8px;font-size:13px;text-align:center;background:#fff}
 .subpicks .btn b{font-weight:800}
 .substat{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .substat .line{
   display:flex;align-items:center;gap:7px;min-height:34px;
-  font-size:11.5px;color:var(--tx3);background:#0e1118;
+  font-size:11.5px;color:var(--tx3);background:var(--inset);
   border:1px solid var(--line);border-radius:10px;padding:7px 10px;
 }
-.substat .line.filled{color:#bff0d8;border-color:rgba(94,224,160,.32);background:rgba(94,224,160,.07)}
+.substat .line.filled{color:#0e7a52;border-color:rgba(14,156,104,.28);background:rgba(14,156,104,.05)}
 .substat .tag{font-weight:700;color:var(--tx2);flex:0 0 auto}
-.substat .line.filled .tag{color:#8ff0c0}
-.substat .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aeb8c8}
-.substat .line.filled .name{color:#d9f5e7}
+.substat .line.filled .tag{color:#0e7a52}
+.substat .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6c7686}
+.substat .line.filled .name{color:#175f45}
 .substat .cnt{flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700}
-.substat .rm{border:0;background:transparent;color:#7d8698;padding:2px;font-size:12px;line-height:1;cursor:pointer}
+.substat .rm{border:0;background:transparent;color:#a3abb9;padding:2px;font-size:12px;line-height:1;cursor:pointer}
 
 /* ---------- transcript ---------- */
-.list-head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
-.list-head .title{font-size:13px;font-weight:700;color:#dfe6f3}
+.list-head{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.list-head .title{font-size:13px;font-weight:800;color:#232a36}
 .list-head .meta{font-size:11px;color:var(--tx3);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list-head .clock2{font-size:11px;color:#7d8698;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px}
+.list-head .clock2{font-size:11px;color:#98a1b0;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px}
+.list-tools{display:flex;gap:6px;align-items:center;padding:0 10px 8px}
+.searchbox{
+  flex:1;min-width:0;display:flex;align-items:center;gap:6px;
+  background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:0 9px;
+}
+.searchbox:focus-within{background:#fff;border-color:rgba(232,76,136,.5);box-shadow:0 0 0 3px rgba(232,76,136,.09)}
+.searchbox .mag{width:14px;height:14px;color:#a3abb9;flex:0 0 auto}
+.searchbox input{
+  flex:1;min-width:0;border:0;background:transparent;color:var(--tx);
+  font-size:14px;font-family:inherit;padding:9px 0;outline:none;
+}
+.searchbox input::placeholder{color:#a3abb9;font-size:12.5px}
+.searchbox input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.s-clear{
+  border:0;background:transparent;color:#98a1b0;font-size:13px;line-height:1;
+  padding:4px 2px;cursor:pointer;flex:0 0 auto;
+}
+.chip.fav{font-size:11.5px;padding:7px 9px}
+.chip.fav.on{background:rgba(232,76,136,.1);color:#c2275f;border-color:rgba(232,76,136,.38)}
+.search-meta{padding:0 12px 6px;font-size:11px;color:#98a1b0;font-variant-numeric:tabular-nums}
+.search-meta b{color:#c2275f;font-weight:800}
 .list{position:relative;max-height:min(46vh,430px);overflow:auto;overscroll-behavior:contain;padding:2px 6px 8px}
 .list-empty{padding:22px 16px 26px;text-align:center;color:var(--tx3);font-size:12.5px;line-height:1.6}
+.list-no-match{padding:18px 16px 22px;text-align:center;color:#98a1b0;font-size:12.5px;line-height:1.6}
 .row{
-  display:grid;grid-template-columns:44px 1fr;gap:9px;width:100%;
-  padding:8px 8px;border:0;border-radius:11px;background:transparent;
+  display:grid;grid-template-columns:42px 1fr auto;gap:8px;width:100%;
+  padding:8px;border:0;border-radius:11px;background:transparent;
   text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  align-items:start;
 }
-.row .t{font-size:10.5px;color:#606a7a;font-variant-numeric:tabular-nums;padding-top:4px}
-.row .zh{font-size:14.5px;line-height:1.85;color:#e8edf6;font-weight:600;display:block}
-.row .ko{font-size:12.5px;line-height:1.5;color:#8f99a9;display:block;margin-top:1px}
-.row ruby rt{font-size:.55em;color:#79b8ea;font-weight:600}
-.row.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1px rgba(255,122,168,.35)}
-.row.on .t{color:#ffa9c7}
-.row.on .zh{color:#fff}
-.row.on .ko{color:#d3c6cd}
+.row.hide{display:none}
+.row:focus-visible{outline:2px solid rgba(232,76,136,.45);outline-offset:-2px}
+.row .t{font-size:10.5px;color:#a3abb9;font-variant-numeric:tabular-nums;padding-top:4px}
+.row .txt{min-width:0}
+.row .zh{font-size:14.5px;line-height:1.85;color:#232a36;font-weight:600;display:block}
+.row .ko{font-size:12.5px;line-height:1.5;color:var(--tx2);display:block;margin-top:1px}
+.row ruby rt{font-size:.55em;color:#1d6fd6;font-weight:600}
+.row.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1px rgba(232,76,136,.3)}
+.row.on .t{color:#c2275f}
+.row.on .zh{color:#111621}
+.row.on .ko{color:#4e5866}
+.row .acts{display:flex;gap:4px;align-items:center;padding-top:2px}
+.row .act{
+  border:1px solid var(--line);background:#fff;color:var(--tx2);
+  border-radius:8px;padding:3px 6px;font-size:10.5px;font-weight:700;line-height:1.35;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;
+}
+.row .act:active{background:var(--card2)}
+.row .act.star{min-width:24px;text-align:center;font-size:12px;color:#8a93a3;padding:2px 4px}
+.row .act.star.on{color:#d99400;border-color:#f2d79c;background:#fffbf0}
 
 /* ---------- setup ---------- */
 .setup-head{
@@ -270,30 +371,29 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 .setup-head[aria-expanded="true"] span{transform:rotate(180deg)}
 .setup-body{padding:0 14px 14px;border-top:1px solid var(--line)}
 .field{margin-top:14px}
-.field > label{display:block;font-size:12px;font-weight:700;color:#b9c2d2;margin-bottom:6px}
+.field > label{display:block;font-size:12px;font-weight:700;color:#3b4353;margin-bottom:6px}
 .field .frow{display:flex;gap:8px;align-items:center}
 .field .frow.mt{margin-top:8px}
 .field input[type=url],.field textarea{
-  width:100%;background:#0e1118;border:1px solid var(--line);border-radius:11px;
+  width:100%;background:#fff;border:1px solid var(--line);border-radius:11px;
   color:var(--tx);padding:10px 12px;font-size:16px;font-family:inherit;
 }
 .field input[type=url]{flex:1;min-width:0}
 .field textarea{resize:vertical;line-height:1.55;font-size:16px}
-.field input:focus,.field textarea:focus{outline:none;border-color:rgba(255,122,168,.6);box-shadow:0 0 0 3px rgba(255,122,168,.12)}
+.field input:focus,.field textarea:focus{outline:none;border-color:rgba(232,76,136,.55);box-shadow:0 0 0 3px rgba(232,76,136,.1)}
 .hint{font-size:11px;color:var(--tx3);line-height:1.5;margin:6px 0 0}
 .fname{font-size:11.5px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-.field .frow.mt{margin-top:8px}
 .field.danger{margin-top:20px;padding-top:12px;border-top:1px dashed var(--line)}
-.foot{text-align:center;font-size:10.5px;color:#4f5866;line-height:1.6;padding:6px 20px 22px}
+.foot{text-align:center;font-size:10.5px;color:#a3abb9;line-height:1.6;padding:6px 20px 22px}
 
 /* ---------- toast ---------- */
 .toast{
   position:fixed; left:50%; bottom:calc(22px + var(--safe-b)); transform:translate(-50%,16px);
-  background:rgba(28,32,43,.97); border:1px solid var(--line); color:var(--tx);
+  background:rgba(255,255,255,.99); border:1px solid var(--line); color:var(--tx);
   padding:10px 15px; border-radius:12px; font-size:12.5px; font-weight:600;
   max-width:min(88vw,400px); text-align:center; line-height:1.45;
   opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:99;
-  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  box-shadow:0 12px 32px rgba(17,24,39,.16);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -301,13 +401,18 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   .logo em{display:none}
   .logo{font-size:14px}
   .stage{padding:10px 12px 12px}
-  .list-head{padding:9px 10px 7px}
+  .list-head{padding:9px 10px 5px}
   .list-head .clock2{font-size:10.5px}
+  .list-tools{padding:0 8px 7px;gap:5px}
   .toolbar{gap:5px;padding:7px 8px}
   .seg button{padding:6px 7px;font-size:11.5px}
   .chip{padding:6px 9px;font-size:11.5px}
   .chip .ico{width:11px;height:11px}
   .chip.has-ico .lbl{display:none}
+  .chip.fav{font-size:11px;padding:7px 8px}
+  .row{grid-template-columns:38px 1fr auto;gap:6px;padding:8px 6px}
+  .row .acts{gap:3px}
+  .row .act{padding:3px 5px;font-size:10px}
 }
 
 @media (min-width:760px){
@@ -346,8 +451,8 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       <div class="layer intro" id="introLayer">
         <h2>유튜브 링크 하나면 자막이 붙어요</h2>
         <p>중국어 원문 + 한국어 번역, 성조 병음까지<br>폰에서도 PC에서도 같은 화면</p>
-        <div style="display:flex;gap:6px;width:100%;max-width:360px;margin-top:4px">
-          <input id="introUrlInput" type="url" inputmode="url" placeholder="유튜브 링크 붙여넣기" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#12151e;color:var(--tx);font-size:13px">
+        <div class="intro-url">
+          <input id="introUrlInput" type="url" inputmode="url" autocomplete="off" placeholder="유튜브 링크 붙여넣기">
           <button class="btn primary sm" id="introUrlGo" type="button">열기</button>
         </div>
         <p class="note" id="introNote" hidden></p>
@@ -376,12 +481,25 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
       <div class="fs-bar" id="fsBar" hidden>
         <button type="button" class="fs-play" id="fsPlay" aria-label="재생" title="재생/일시정지">▶</button>
+        <button type="button" id="fsBack5" aria-label="5초 뒤로" title="5초 뒤로">◀ 5초</button>
+        <button type="button" id="fsFwd5" aria-label="5초 앞으로" title="5초 앞으로">5초 ▶</button>
         <button type="button" data-fsmode="both">한+중</button>
         <button type="button" data-fsmode="ko">한글</button>
         <button type="button" data-fsmode="zh">중국어</button>
         <button type="button" data-fsmode="off">끔</button>
         <button type="button" class="fs-exit" id="fsExit">✕ 나가기</button>
       </div>
+
+      <div class="seek-badge" id="seekBadge" aria-hidden="true"></div>
+      <div class="fs-swipe" id="fsSwipe" hidden>
+        <span class="ar">«</span><span class="lbl">밀어서 앞뒤 이동</span><span class="ar">»</span>
+      </div>
+    </div>
+
+    <div class="swipebar" id="swipeBar" aria-label="좌우로 밀어서 영상 앞뒤로 이동">
+      <span class="ar">«</span>
+      <span class="val" id="swVal">밀어서 앞뒤 이동</span>
+      <span class="ar">»</span>
     </div>
 
     <div class="stage">
@@ -397,6 +515,8 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
     <div class="toolbar">
       <button class="chip play" id="playBtn" type="button" aria-label="재생" title="재생 · 일시정지">▶</button>
+      <button class="chip seek" id="back5" type="button" aria-label="5초 뒤로" title="5초 뒤로">◀ 5초</button>
+      <button class="chip seek" id="fwd5" type="button" aria-label="5초 앞으로" title="5초 앞으로">5초 ▶</button>
       <div class="seg" id="modeSeg" role="group" aria-label="자막 표시">
         <button type="button" data-mode="both">한+중</button>
         <button type="button" data-mode="ko">한글</button>
@@ -425,7 +545,17 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       <span class="meta" id="listMeta">자막 없음</span>
       <button class="btn ghost xs" id="exportBtn" type="button">.srt 저장</button>
     </div>
+    <div class="list-tools">
+      <div class="searchbox">
+        <svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.4 4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" inputmode="search" autocomplete="off" placeholder="대사 검색 (중국어·한국어)" aria-label="대사 검색">
+        <button class="s-clear" id="searchClear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+      </div>
+      <button class="chip fav" id="favFilter" type="button" aria-pressed="false">⭐ 즐겨찾기만</button>
+    </div>
+    <div class="search-meta" id="searchMeta" hidden></div>
     <div class="list" id="list"></div>
+    <div class="list-no-match" id="listNoMatch" hidden></div>
     <div class="list-empty" id="listEmpty">
       자막을 넣으면 여기에 대사가 쌓여요.<br>줄을 누르면 그 장면으로 바로 이동!
     </div>
@@ -897,20 +1027,24 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     if (!cues.length) {
       listEmpty.hidden = false;
       listMeta.textContent = '자막 없음';
+      applyFilter();
       return;
     }
     listEmpty.hidden = true;
     var frag = document.createDocumentFragment();
     for (var i = 0; i < cues.length; i++) {
       var c = cues[i];
-      var row = document.createElement('button');
-      row.type = 'button';
+      var fav = isFav(c);
+      var row = document.createElement('div');
       row.className = 'row';
       row.dataset.i = String(i);
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
       var t = document.createElement('span');
       t.className = 't';
       t.textContent = fmtClock(c.start);
       var txt = document.createElement('span');
+      txt.className = 'txt';
       var zh = document.createElement('span');
       zh.className = 'zh';
       zh.textContent = c.zh || '';
@@ -918,7 +1052,24 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       ko.className = 'ko';
       ko.textContent = c.ko || '';
       txt.appendChild(zh); txt.appendChild(ko);
-      row.appendChild(t); row.appendChild(txt);
+      var acts = document.createElement('span');
+      acts.className = 'acts';
+      var cp = document.createElement('button');
+      cp.type = 'button';
+      cp.className = 'act copy';
+      cp.dataset.act = 'copy';
+      cp.textContent = '복사';
+      cp.setAttribute('aria-label', '이 대사 복사');
+      cp.title = '중국어·병음·한국어 복사';
+      var st = document.createElement('button');
+      st.type = 'button';
+      st.className = 'act star' + (fav ? ' on' : '');
+      st.dataset.act = 'fav';
+      st.textContent = fav ? '★' : '☆';
+      st.setAttribute('aria-pressed', fav ? 'true' : 'false');
+      st.setAttribute('aria-label', fav ? '즐겨찾기에서 빼기' : '즐겨찾기에 담기');
+      acts.appendChild(cp); acts.appendChild(st);
+      row.appendChild(t); row.appendChild(txt); row.appendChild(acts);
       frag.appendChild(row);
     }
     listEl.appendChild(frag);
@@ -928,7 +1079,152 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     listMeta.textContent = cues.length + '개 대사 · ' + langTag;
     state.active = -1;
     observeRows();
+    applyFilter();
   }
+
+  /* ---- 즐겨찾기 (localStorage) ---- */
+  var FAV_KEY = 'subtitle-sync-player.favs.v1';
+  var favs = (function () {
+    try {
+      var raw = localStorage.getItem(FAV_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.filter(function (x) { return typeof x === 'string'; }) : []);
+    } catch (e) { return new Set(); }
+  })();
+  function cueKey(c) { return Number(c.start || 0).toFixed(2) + '|' + String(c.zh || '').slice(0, 24); }
+  function isFav(c) { return favs.has(cueKey(c)); }
+  function saveFavs() {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favs).slice(-3000))); } catch (e) { /* 저장 공간 부족 */ }
+  }
+
+  /* ---- 대사 검색 · 즐겨찾기만 보기 ---- */
+  var searchInput = $('#searchInput'), searchClear = $('#searchClear');
+  var favFilter = $('#favFilter'), searchMeta = $('#searchMeta'), listNoMatch = $('#listNoMatch');
+  var filterState = { q: '', favOnly: false };
+
+  function filterPass(c, q) {
+    if (filterState.favOnly && !isFav(c)) return false;
+    if (!q) return true;
+    var hay = (c.zh || '') + '\n' + (c.ko || '');
+    if (c.py && c.py.length) hay += '\n' + c.py.join(' ');
+    return hay.toLowerCase().indexOf(q) >= 0;
+  }
+
+  function applyFilter() {
+    var q = String(filterState.q || '').trim().toLowerCase();
+    var rows = listEl.children, shown = 0, total = state.cues.length;
+    for (var i = 0; i < rows.length; i++) {
+      var c = state.cues[i];
+      var ok = !!c && filterPass(c, q);
+      rows[i].classList.toggle('hide', !ok);
+      if (ok) shown++;
+    }
+    var filtering = !!q || filterState.favOnly;
+    if (!total) {
+      searchMeta.hidden = true;
+      listNoMatch.hidden = true;
+      return;
+    }
+    searchMeta.hidden = !filtering;
+    if (filtering) {
+      var label = filterState.favOnly && !q ? '즐겨찾기' : '일치';
+      searchMeta.innerHTML = shown
+        ? label + ' <b>' + shown + '</b>개 · 누르면 그 장면으로 이동'
+        : (filterState.favOnly && !q ? '아직 즐겨찾기한 대사가 없어요' : '찾는 대사가 없어요');
+    }
+    listNoMatch.hidden = !(filtering && shown === 0);
+    if (!listNoMatch.hidden) {
+      listNoMatch.textContent = filterState.favOnly && !q
+        ? '아직 즐겨찾기한 대사가 없어요. 대사 오른쪽 ☆를 누르면 여기 모여요.'
+        : '그 낱말이 들어간 대사가 없어요. 다른 낱말로 찾아보세요.';
+    }
+  }
+
+  function jumpToRow(row) {
+    var i = Number(row.dataset.i), c = state.cues[i];
+    if (!c) return;
+    seekTo(c.start + state.offset + 0.01);
+    state.active = -1;
+    setActive(i);
+    highlight();
+  }
+
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      toast(ok ? '복사했어요' : '복사하지 못했어요. 길게 눌러 선택해 주세요.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('복사했어요'); }, fallback);
+    } else fallback();
+  }
+
+  function cueClipText(c) {
+    var parts = [];
+    if (c.zh) parts.push(c.zh);
+    var py = (c.py && c.py.length) ? c.py.join(' ') : '';
+    if (!py && c.zh && window.pinyinPro) {
+      try { py = window.pinyinPro.pinyin(c.zh, { toneType: 'symbol', type: 'array' }).join(' '); } catch (e) { py = ''; }
+    }
+    if (py) parts.push(py);
+    if (c.ko) parts.push(c.ko);
+    return parts.join('\n');
+  }
+
+  function toggleFav(i, btn) {
+    var c = state.cues[i];
+    if (!c) return;
+    var key = cueKey(c);
+    if (favs.has(key)) {
+      favs.delete(key);
+      btn.classList.remove('on');
+      btn.textContent = '☆';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', '즐겨찾기에 담기');
+      toast('즐겨찾기에서 뺐어요');
+    } else {
+      favs.add(key);
+      btn.classList.add('on');
+      btn.textContent = '★';
+      btn.setAttribute('aria-pressed', 'true');
+      btn.setAttribute('aria-label', '즐겨찾기에서 빼기');
+      toast('즐겨찾기에 담았어요 ⭐');
+    }
+    saveFavs();
+    if (filterState.favOnly) applyFilter();
+  }
+
+  searchInput.addEventListener('input', function () {
+    filterState.q = searchInput.value || '';
+    searchClear.hidden = !filterState.q;
+    applyFilter();
+  });
+  searchInput.addEventListener('search', function () {
+    filterState.q = searchInput.value || '';
+    searchClear.hidden = !filterState.q;
+    applyFilter();
+  });
+  searchClear.addEventListener('click', function () {
+    searchInput.value = '';
+    filterState.q = '';
+    searchClear.hidden = true;
+    applyFilter();
+    searchInput.focus();
+  });
+  favFilter.addEventListener('click', function () {
+    filterState.favOnly = !filterState.favOnly;
+    favFilter.classList.toggle('on', filterState.favOnly);
+    favFilter.setAttribute('aria-pressed', filterState.favOnly ? 'true' : 'false');
+    applyFilter();
+  });
 
   function highlight() {
     var prev = listEl.querySelector('.row.on');
@@ -1007,6 +1303,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     opts = opts || {};
     stopDemo();
     hideLayers();
+    playerCard.classList.remove('local-src');
     ytHolder.hidden = false;
     state.src = 'yt';
     yt.wantId = id;
@@ -1095,6 +1392,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     localUrl = URL.createObjectURL(file);
     videoEl.src = localUrl;
     videoEl.hidden = false;
+    playerCard.classList.add('local-src');
     state.src = 'local';
     // 로컬 파일은 경로를 되살릴 수 없으니 지난 유튜브 영상 복원 대상은 지운다
     state.ytId = '';
@@ -1108,6 +1406,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
   function startDemo() {
     hideLayers();
+    playerCard.classList.remove('local-src');
     demoLayer.hidden = false;
     state.src = 'demo';
     state.lastTime = 0;
@@ -1531,16 +1830,130 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   });
 
   listEl.addEventListener('click', function (e) {
+    var act = e.target.closest('.act');
+    if (act) {
+      e.preventDefault();
+      e.stopPropagation();
+      var actRow = act.closest('.row');
+      var ai = actRow ? Number(actRow.dataset.i) : -1;
+      var ac = state.cues[ai];
+      if (!ac) return;
+      if (act.dataset.act === 'copy') { copyText(cueClipText(ac)); return; }
+      if (act.dataset.act === 'fav') { toggleFav(ai, act); return; }
+      return;
+    }
     var row = e.target.closest('.row');
     if (!row) return;
-    var i = Number(row.dataset.i);
-    var c = state.cues[i];
-    if (!c) return;
-    seekTo(c.start + state.offset + 0.01);
-    state.active = -1;
-    setActive(i);
-    highlight();
+    jumpToRow(row);
   });
+  listEl.addEventListener('keydown', function (e) {
+    var row = e.target.closest('.row');
+    if (!row || e.target.closest('.act')) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jumpToRow(row); }
+  });
+
+  /* ---- ◀ 5초 / 5초 ▶ ---- */
+  function seekBy(sec) {
+    var t = getTime();
+    if (t == null) { toast('먼저 유튜브 링크를 넣거나 내 영상을 골라 주세요'); return; }
+    var target = t + sec;
+    if (target < 0) target = 0;
+    var dur = getDuration();
+    if (dur && isFinite(dur) && target > dur) target = Math.max(0, dur - 0.1);
+    seekTo(target);
+    state.active = -1;
+  }
+  $('#back5').addEventListener('click', function () { seekBy(-5); });
+  $('#fwd5').addEventListener('click', function () { seekBy(5); });
+  $('#fsBack5').addEventListener('click', function () { seekBy(-5); });
+  $('#fsFwd5').addEventListener('click', function () { seekBy(5); });
+
+  /* ============================== 좌우로 밀어서 앞뒤 이동 ============================== */
+  var swipeBar = $('#swipeBar'), swVal = $('#swVal');
+  var seekBadge = $('#seekBadge'), fsSwipe = $('#fsSwipe');
+  var SW_HINT = '밀어서 앞뒤 이동';
+  var g = { active: false, id: null, x0: 0, y0: 0, base: 0, sec: 0, decided: false };
+
+  function pxToSec(dx) {
+    var w = Math.max(260, Math.min(window.innerWidth || 390, 560));
+    return Math.round(dx / (w / 60));   // 화면 폭을 가로지르면 약 60초
+  }
+  function fmtDelta(sec) {
+    if (!sec) return '0초';
+    return (sec > 0 ? '+' : '-') + Math.abs(sec) + '초';
+  }
+  function showDelta(sec) {
+    var txt = fmtDelta(sec);
+    seekBadge.textContent = txt;
+    seekBadge.classList.add('show');
+    swVal.textContent = txt;
+  }
+  function resetDelta() {
+    seekBadge.classList.remove('show');
+    swVal.textContent = SW_HINT;
+    swipeBar.classList.remove('dragging');
+    fsSwipe.classList.remove('dragging');
+  }
+
+  function attachSwipe(el) {
+    if (!el) return;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('button, input, textarea, a, select, .act')) return;
+      if (el === ovBox && state.src !== 'local') return;   // 유튜브 iframe 위 탭은 건드리지 않는다
+      var t = getTime();
+      if (t == null) return;
+      g.active = true; g.id = e.pointerId;
+      g.x0 = e.clientX; g.y0 = e.clientY; g.base = t; g.sec = 0; g.decided = false;
+      if (el !== videoEl) { try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!g.active || e.pointerId !== g.id) return;
+      var dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+      if (!g.decided) {
+        if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+        if (Math.abs(dx) <= Math.abs(dy) * 1.15) { g.active = false; return; }  // 세로 스크롤에 양보
+        g.decided = true;
+        swipeBar.classList.add('dragging');
+        if (isFs()) fsSwipe.classList.add('dragging');
+      }
+      g.sec = pxToSec(dx);
+      showDelta(g.sec);
+      if (e.cancelable) e.preventDefault();
+    });
+    el.addEventListener('pointerup', function (e) {
+      if (!g.active || e.pointerId !== g.id) return;
+      var sec = g.sec, decided = g.decided, base = g.base;
+      g.active = false;
+      if (decided && sec !== 0) {
+        var target = base + sec;
+        if (target < 0) target = 0;
+        var dur = getDuration();
+        if (dur && isFinite(dur) && target > dur) target = Math.max(0, dur - 0.1);
+        seekTo(target);
+        state.active = -1;
+        seekBadge.textContent = fmtDelta(sec);
+        seekBadge.classList.add('show');
+        setTimeout(function () { seekBadge.classList.remove('show'); }, 620);
+        swVal.textContent = fmtDelta(sec);
+        swipeBar.classList.remove('dragging');
+        fsSwipe.classList.remove('dragging');
+        setTimeout(function () { if (!g.active) resetDelta(); }, 760);
+      } else {
+        resetDelta();
+      }
+    });
+    el.addEventListener('pointercancel', function () {
+      g.active = false;
+      resetDelta();
+    });
+  }
+
+  attachSwipe(swipeBar);
+  attachSwipe($('.stage'));
+  attachSwipe(videoEl);
+  attachSwipe(ovBox);
+  attachSwipe(fsSwipe);
 
   // 설정 패널
   var setupBody = $('#setupBody'), setupToggle = $('#setupToggle');
@@ -1731,6 +2144,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     playerCard.classList.toggle('is-fs', on);
     playerWrap.classList.toggle('fs-pseudo', fs.pseudo);
     fsBar.hidden = !on;
+    fsSwipe.hidden = !on;
     if (on) armFsIdle();
     else { clearTimeout(fsIdleTimer); fsBar.classList.remove('idle'); }
     var btns = fsBar.querySelectorAll('[data-fsmode]');
