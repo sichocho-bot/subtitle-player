@@ -495,13 +495,15 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
       <div class="fs-bar" id="fsBar" hidden>
         <button type="button" class="fs-play" id="fsPlay" aria-label="재생" title="재생/일시정지">▶</button>
+        <button type="button" class="fs-exit" id="fsExit" aria-label="전체화면 나가기" title="원래 크기로" style="display:inline-flex;align-items:center;gap:4px">
+          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>작게
+        </button>
         <button type="button" id="fsBack5" aria-label="5초 뒤로" title="5초 뒤로">◀ 5초</button>
         <button type="button" id="fsFwd5" aria-label="5초 앞으로" title="5초 앞으로">5초 ▶</button>
         <button type="button" data-fsmode="both">한+중</button>
         <button type="button" data-fsmode="ko">한글</button>
         <button type="button" data-fsmode="zh">중국어</button>
         <button type="button" data-fsmode="off">끔</button>
-        <button type="button" class="fs-exit" id="fsExit">✕ 나가기</button>
       </div>
 
       <div class="seek-badge" id="seekBadge" aria-hidden="true"></div>
@@ -529,6 +531,9 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 
     <div class="toolbar">
       <button class="chip play" id="playBtn" type="button" aria-label="재생" title="재생 · 일시정지">▶</button>
+      <button class="chip has-ico" id="fsBtn" type="button" aria-label="전체화면" title="영상과 자막을 함께 전체화면">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="lbl">전체화면</span>
+      </button>
       <button class="chip seek" id="back5" type="button" aria-label="5초 뒤로" title="5초 뒤로">◀ 5초</button>
       <button class="chip seek" id="fwd5" type="button" aria-label="5초 앞으로" title="5초 앞으로">5초 ▶</button>
       <div class="seg" id="modeSeg" role="group" aria-label="자막 표시">
@@ -537,9 +542,6 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
         <button type="button" data-mode="zh">중국어</button>
         <button type="button" data-mode="off">끔</button>
       </div>
-      <button class="chip has-ico" id="fsBtn" type="button" aria-label="전체화면" title="영상과 자막을 함께 전체화면">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="lbl">전체화면</span>
-      </button>
       <button class="chip on" id="overlayBtn" type="button" aria-pressed="true" title="자막을 영상 위에 겹쳐 보기">오버레이</button>
       <div class="sync" aria-label="자막 싱크 조절">
         <button type="button" id="syncMinus" title="자막을 0.5초 앞으로">−0.5</button>
