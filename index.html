@@ -31,7 +31,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- top bar ---------- */
 .bar{
-  position:sticky; top:0; z-index:30;
+  position:relative; z-index:30;
   display:flex; align-items:center; gap:8px;
   padding:10px 12px;
   background:rgba(255,255,255,.9);
@@ -593,7 +593,6 @@ body.sheet-open{overflow:hidden}
 <header class="bar">
   <div class="logo">🎬 자막 싱크 <em>유튜브 · 내 영상</em></div>
   <div class="bar-actions">
-    <button class="btn ghost sm" id="sampleBtn" type="button">샘플</button>
     <button class="btn ghost sm" id="libBtn" type="button" aria-haspopup="dialog">📚 보관함</button>
     <button class="btn sm" id="setupBtn" type="button">영상·자막</button>
   </div>
@@ -3572,7 +3571,7 @@ body.sheet-open{overflow:hidden}
     if (!silent) toast('샘플 자막을 켰어요. ▶ 를 눌러 보세요');
     $('#playerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  $('#sampleBtn').addEventListener('click', function () { loadSample(false); });
+  if ($('#sampleBtn')) $('#sampleBtn').addEventListener('click', function () { loadSample(false); });
 
   /* ============================== 시작 ============================== */
   function init() {
