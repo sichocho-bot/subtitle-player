@@ -342,6 +342,17 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
 }
 .chip.fav{font-size:11.5px;padding:7px 9px}
 .chip.fav.on{background:rgba(232,76,136,.1);color:#c2275f;border-color:rgba(232,76,136,.38)}
+.quick-url{
+  display:flex;gap:6px;align-items:center;padding:8px 10px;
+  border-top:1px solid var(--line);background:var(--card2);
+}
+.quick-url input{
+  flex:1;min-width:0;padding:8px 11px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--tx);
+  font:inherit;font-size:13px;outline:none;
+}
+.quick-url input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(232,76,136,.12)}
+.quick-url input::placeholder{color:var(--tx3);opacity:1}
 .search-meta{padding:0 12px 6px;font-size:11px;color:#98a1b0;font-variant-numeric:tabular-nums}
 .search-meta b{color:#c2275f;font-weight:800}
 .list{position:relative;max-height:min(46vh,430px);overflow:auto;overscroll-behavior:contain;padding:2px 6px 8px}
@@ -551,6 +562,11 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       <button class="chip" id="speedBtn" type="button">1.0x</button>
       <button class="chip" id="loopBtn" type="button" aria-pressed="false">구간반복</button>
       <button class="chip on" id="scrollBtn" type="button" aria-pressed="true">자동스크롤</button>
+    </div>
+
+    <div class="quick-url">
+      <input id="quickUrlInput" type="search" inputmode="url" autocomplete="off" placeholder="유튜브 링크 붙여넣기 (붙이면 바로 열림)" aria-label="유튜브 링크 붙여넣기">
+      <button class="btn primary sm" id="quickUrlGo" type="button">열기</button>
     </div>
   </section>
 
@@ -1774,7 +1790,7 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     if (d.ytUrl) state.ytUrl = d.ytUrl;
     if (typeof d.lastTime === 'number' && d.lastTime > 0 && isFinite(d.lastTime)) state.lastTime = d.lastTime;
     var url = d.ytUrl || d.url || '';
-    if (url) { $('#urlInput').value = url; $('#introUrlInput').value = url; }
+    if (url) { $('#urlInput').value = url; $('#introUrlInput').value = url; $('#quickUrlInput').value = url; }
     if (Array.isArray(d.cues) && d.cues.length) {
       state.cues = finalizeCues(d.cues.map(function (c) {
         return { start: c.start, end: c.end, zh: c.zh || '', ko: c.ko || '', py: c.py || null, endGiven: true };
@@ -2020,11 +2036,15 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     e.target.value = '';
   });
 
+  function syncUrlInputs(v) {
+    $('#urlInput').value = v;
+    $('#introUrlInput').value = v;
+    $('#quickUrlInput').value = v;
+  }
   function loadFromUrlStr(v) {
     var id = parseYouTubeId(v);
     if (!id) { toast('유튜브 주소를 확인해 주세요. 예) https://youtu.be/XXXXXXXXXXX'); return; }
-    $('#urlInput').value = v;
-    $('#introUrlInput').value = v;
+    syncUrlInputs(v);
     openYouTube(id, { autoplay: true, url: v });
     persist();
     openSetup(false);
@@ -2034,6 +2054,8 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   function loadFromInput() { loadFromUrlStr($('#urlInput').value); }
   $('#introUrlGo').addEventListener('click', function () { loadFromUrlStr($('#introUrlInput').value); });
   $('#introUrlInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadFromUrlStr($('#introUrlInput').value); } });
+  $('#quickUrlGo').addEventListener('click', function () { loadFromUrlStr($('#quickUrlInput').value); });
+  $('#quickUrlInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadFromUrlStr($('#quickUrlInput').value); } });
   $('#loadUrlBtn').addEventListener('click', loadFromInput);
   $('#urlInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadFromInput(); } });
 
@@ -2047,14 +2069,13 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
       if (!id) return;                       // 아직 주소가 완성되지 않음
       if (id === yt.wantId) return;          // 같은 영상이면 건너뛰기
       if (id === state.ytId && yt.ready && yt.player) return;
-      $('#urlInput').value = v;
-      $('#introUrlInput').value = v;
+      syncUrlInputs(v);
       openYouTube(id, { autoplay: true, url: v });
       persist();
       toast('유튜브 영상을 열었어요');
     }, 150);
   }
-  ['#urlInput', '#introUrlInput'].forEach(function (sel) {
+  ['#urlInput', '#introUrlInput', '#quickUrlInput'].forEach(function (sel) {
     var el = $(sel);
     el.addEventListener('paste', function () { setTimeout(function () { scheduleAutoLoad(el); }, 0); });
     el.addEventListener('input', function () { scheduleAutoLoad(el); });
