@@ -3240,6 +3240,8 @@ body.sheet-open{overflow:hidden}
     state.unsynced = false;
     state.syncing = false;
     state.syncIdx = 0;
+    state.offset = 0;
+    paintOffset();
     state.cues = finalizeCues((s.cues || []).map(function (c) {
       return { start: c.start || 0, end: c.end || 0, zh: c.zh || '', ko: c.ko || '', py: c.py || null, endGiven: true };
     }));
