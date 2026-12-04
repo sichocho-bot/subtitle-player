@@ -2173,16 +2173,26 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
   }
   function isFs() { return fs.native || fs.pseudo; }
 
+  function hideFsControls() {
+    clearTimeout(fsIdleTimer);
+    fsBar.classList.add('idle');
+    fsSwipe.classList.add('idle');
+  }
   function armFsIdle() {
     fsBar.classList.remove('idle');
     fsSwipe.classList.remove('idle');
     clearTimeout(fsIdleTimer);
     fsIdleTimer = setTimeout(function () {
-      if (isFs()) {
-        fsBar.classList.add('idle');
-        fsSwipe.classList.add('idle');
-      }
+      if (isFs()) hideFsControls();
     }, 2800);
+  }
+  var lastFsToggle = 0;
+  function toggleFsControls() {
+    var now = Date.now();
+    if (now - lastFsToggle < 250) return;
+    lastFsToggle = now;
+    if (fsBar.classList.contains('idle')) armFsIdle();
+    else hideFsControls();
   }
 
   function paintFs() {
@@ -2285,10 +2295,14 @@ body.fs-lock{overflow:hidden; overscroll-behavior:none}
     armFsIdle();
     if (b.dataset.fsmode) { state.mode = b.dataset.fsmode; paintMode(); paintFs(); return; }
   });
-  playerWrap.addEventListener('pointerdown', function () { if (isFs()) armFsIdle(); }, true);
+  playerWrap.addEventListener('pointerdown', function (e) {
+    if (!isFs()) return;
+    if (e.target && e.target.closest && e.target.closest('#fsBar, #fsSwipe')) armFsIdle();
+    else toggleFsControls();
+  }, true);
   window.addEventListener('blur', function () {
     if (!isFs()) return;
-    armFsIdle();
+    toggleFsControls();
     setTimeout(function () { try { window.focus(); } catch (e) {} }, 120);
   });
 
