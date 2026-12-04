@@ -1791,6 +1791,7 @@ body.sheet-open{overflow:hidden}
     if (isNew && !opts.fromLib) {
       state.libId = '';
       state.title = '';
+      titleAuto = true;
     }
     if (opts.url) state.ytUrl = opts.url;
     else if (isNew) state.ytUrl = '';
@@ -2053,15 +2054,18 @@ body.sheet-open{overflow:hidden}
 
   /* ============================== 자막 데이터 반영 ============================== */
   // 새 곡(새 자막)을 열면 보관함의 다른 곡을 덮어쓰지 않도록 지금 곡 연결을 끊는다
+  // 저장된 곡을 열어 둔 채 새 자막을 넣으면 새 곡으로 보고 연결을 끊는다
   function resetSongMeta() {
+    if (!state.libId) return;
     state.libId = '';
     state.title = '';
+    titleAuto = true;
   }
 
-  function setCues(cues, meta) {
+  function setCues(cues, meta, keepSong) {
     state.cues = cues;
     state.active = -1;
-    resetSongMeta();
+    if (!keepSong) resetSongMeta();
     var anyUnsynced = false;
     for (var i = 0; i < cues.length; i++) if (cues[i] && cues[i].unsynced) anyUnsynced = true;
     state.unsynced = anyUnsynced;
@@ -2440,7 +2444,7 @@ body.sheet-open{overflow:hidden}
     if (subBank.zh) lists.push(subBank.zh.cues);
     if (subBank.ko) lists.push(subBank.ko.cues);
     if (!lists.length) return;
-    setCues(finalizeCues(mergeCueLists(lists)));
+    setCues(finalizeCues(mergeCueLists(lists)), null, true);
   }
 
   function handleSubFiles(fileList, slot) {
@@ -3023,7 +3027,7 @@ body.sheet-open{overflow:hidden}
   function renderLibrary() {
     var arr = readLib().slice().sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
     if (!arr.length) {
-      libListEl.innerHTML = '<div class="lib-empty">아직 저장한 곡이 없어요.<br>위에 제목을 넣고 「지금 곡 저장」을 눌러 보세요.</div>';
+      libListEl.innerHTML = '<div class="lib-empty">아직 저장한 곡이 없어요.<br>위에 제목을 넣고 「새 곡으로 저장」을 눌러 보세요.</div>';
       return;
     }
     libListEl.innerHTML = arr.map(function (it) {
@@ -3064,7 +3068,7 @@ body.sheet-open{overflow:hidden}
       id: state.libId || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
       title: title,
       url: state.ytUrl || $('#urlInput').value || '',
-      ytId: state.ytId || '',
+      ytId: state.ytId || parseYouTubeId(state.ytUrl || $('#urlInput').value || '') || '',
       src: state.src,
       cues: state.cues.map(function (c) { return { start: c.start, end: c.end, zh: c.zh, ko: c.ko, py: c.py, unsynced: !!c.unsynced }; }),
       vocab: state.vocab.map(function (v) { return { w: v.w, py: v.py, ko: v.ko }; }),
@@ -3112,11 +3116,12 @@ body.sheet-open{overflow:hidden}
     renderSyncBar();
     highlight();
 
-    if (it.ytId) {
-      var url = it.url || ('https://youtu.be/' + it.ytId);
+    var vid = it.ytId || parseYouTubeId(it.url || '') || '';
+    if (vid) {
+      var url = it.url || ('https://youtu.be/' + vid);
       syncUrlInputs(url);
       yt.wantId = null;
-      openYouTube(it.ytId, { autoplay: false, url: url, startAt: it.lastTime > 1 ? it.lastTime : 0, fromLib: true });
+      openYouTube(vid, { autoplay: false, url: url, startAt: it.lastTime > 1 ? it.lastTime : 0, fromLib: true });
     } else if (it.src === 'local') {
       hideLayers();
       state.src = 'none';
